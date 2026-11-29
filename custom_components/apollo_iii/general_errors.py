@@ -7,7 +7,8 @@ Two sources feed one incident counter:
    snapshot that scrolls in seconds (see logparse.py). Conditions (stats stale,
    no hashrate, low hashrate, high chip error rate, board not powered, miner not
    running) count once per episode and keep the fault on while they last.
-   Events (pool reconnection, unexpected miner restart) count once each.
+   Events (pool reconnection, failover to another pool, unexpected miner
+   restart) count once each.
 2. Error messages that happen to be on screen when the log is polled. Known
    fatal errors count once per session; other messages once per distinct
    message per session. Repeating lines do not inflate totals.
@@ -25,7 +26,7 @@ from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, Sen
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass, BinarySensorEntity
 from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.util import dt as dt_util
-from .entity import ApolloEntity, miner_stats
+from .entity import ApolloEntity, active_pool, miner_stats, primary_and_backup
 from .const import (FAULT_ERROR_RATE, FAULT_LOW_HASHRATE, FAULT_STARTUP_GRACE,
                     FAULT_LOW_HASHRATE_GRACE, FAULT_INTENTIONAL_WINDOW)
 
@@ -115,6 +116,7 @@ class GeneralErrorState:
         self.run = None
         self.prev_uptime = None
         self.prev_reconnects = None
+        self.prev_pool = None
         # Monotonic time HA saw the miner restart (uptime went backwards).
         self.restart_seen = None
         logs.async_add_listener(self.update)
@@ -230,6 +232,7 @@ class GeneralErrorState:
                     self._incident(f"{run}|process|restart", run, "process", True,
                                    "Miner restarted unexpectedly", now_text)
                 self.prev_reconnects = None
+                self.prev_pool = None
                 self.restart_seen = time.monotonic()
             self.prev_uptime = uptime
             self.run = run
@@ -247,6 +250,23 @@ class GeneralErrorState:
                     self._incident(f"{run}|pool|reconnect {int(reconnects)}", run, "pool", False,
                                    f"Pool reconnected ({int(reconnects)} this miner run)", now_text)
                 self.prev_reconnects = reconnects
+
+            # Event: failover. The miner's reconnection counter does not count a
+            # move to the backup pool (its pool stats are kept per pool; seen in a
+            # forced failover on 2026-11-29), so compare the active pool instead.
+            # A return to the primary is recovery, not a fault: logged only.
+            active = active_pool(stats)
+            if active is not None:
+                if self.prev_pool is not None and active != self.prev_pool:
+                    primary, backup = primary_and_backup((self.settings.data or {}).get("pools"))
+                    if primary is not None and active == primary:
+                        _LOGGER.debug("Miner returned to its primary pool")
+                    else:
+                        text = ("Switched to backup pool" if backup is not None and active == backup
+                                else "Switched to another pool")
+                        minute = dt_util.now().strftime("%Y%m%dT%H%M")
+                        self._incident(f"{run}|pool|switch@{minute}", run, "pool", False, text, now_text)
+                self.prev_pool = active
 
             hashrate = _hashrate_ghs(stats)
             if uptime > FAULT_STARTUP_GRACE and (hashrate or 0) <= 0:

@@ -47,7 +47,7 @@ def clock(monkeypatch):
 
 
 def miner_data(clock, uptime=1_000_000, ghs=8000.0, error_rate=0.7, error_now=None, reconnects=0,
-               online=True, stale=False):
+               online=True, stale=False, pool=("192.0.2.10", 2018)):
     raw = load("miner")
     stats = raw["Miner"]["stats"]["result"]["stats"]
     s = stats[0]
@@ -59,14 +59,21 @@ def miner_data(clock, uptime=1_000_000, ghs=8000.0, error_rate=0.7, error_now=No
     s["master"]["intervals"]["int_30"]["errorRate"] = error_rate if error_now is None else error_now
     s["slots"]["int_0"]["ghs"] = ghs
     s["pool"]["intervals"]["int_0"]["reconnections"] = reconnects
+    s["pool"]["host"], s["pool"]["port"] = pool
     return {"online": {"status": "online" if online else "offline"}, "stats": stats, "stale": stale}
 
 
-def settings_data(requested="online", requested_at="2026-11-05T23:13:47Z", **saved):
+POOLS = [{"enabled": True, "url": "stratum+tcp://192.0.2.10:2018", "index": 1},
+         {"enabled": True, "url": "stratum+tcp://backup.example.com:3334", "index": 2}]
+BACKUP = ("backup.example.com", 3334)
+
+
+def settings_data(requested="online", requested_at="2026-11-05T23:13:47Z", pools=POOLS, **saved):
     base = {"minerMode": "super_eco", "minerHashrate": 14, "fanTemp": None, "fanPwm": None}
     base.update(saved)
-    return {"settings": base, "services": [{"serviceName": "miner", "status": "online",
-                                            "requestedStatus": requested, "requestedAt": requested_at}]}
+    return {"settings": base, "pools": pools,
+            "services": [{"serviceName": "miner", "status": "online",
+                          "requestedStatus": requested, "requestedAt": requested_at}]}
 
 
 @pytest.fixture
@@ -95,6 +102,38 @@ def test_pool_reconnect_counts_once(monitor, clock) -> None:
     run(monitor, clock, lambda c: miner_data(c, reconnects=1), 60)
     assert monitor.count == 1
     assert monitor.last_text == "Pool reconnected (1 this miner run)"
+
+
+def test_failover_to_backup_counts_once_and_return_does_not(monitor, clock) -> None:
+    # The miner's reconnection counter stays 0 through a failover (2026-11-29).
+    run(monitor, clock, lambda c: miner_data(c, pool=BACKUP), 300)
+    assert monitor.count == 1
+    assert monitor.last_text == "Switched to backup pool"
+    assert monitor.last_category == "pool"
+    assert not monitor.active  # still hashing, so the fault does not latch
+    run(monitor, clock, miner_data, 300)  # back on the primary without a restart
+    assert monitor.count == 1
+
+
+def test_switch_to_unknown_pool_counts(monitor, clock) -> None:
+    run(monitor, clock, lambda c: miner_data(c, pool=("other.example.com", 3333)), 30)
+    assert monitor.count == 1
+    assert monitor.last_text == "Switched to another pool"
+
+
+def test_second_failover_counts_again(monitor, clock) -> None:
+    run(monitor, clock, lambda c: miner_data(c, pool=BACKUP), 60)
+    run(monitor, clock, miner_data, 120)
+    run(monitor, clock, lambda c: miner_data(c, pool=BACKUP), 60)
+    assert monitor.count == 2
+
+
+def test_restart_onto_primary_is_not_a_failover(monitor, clock) -> None:
+    monitor.api.last_write = GE.time.monotonic()  # restart requested from HA
+    run(monitor, clock, lambda c: miner_data(c, pool=BACKUP), 30)
+    assert monitor.count == 1
+    run(monitor, clock, lambda c: miner_data(c, uptime=60), 30)
+    assert monitor.count == 1
 
 
 @pytest.mark.parametrize(

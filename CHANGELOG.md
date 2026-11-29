@@ -2,6 +2,11 @@
 
 All notable changes to the FutureBit Apollo III Standard integration. Newest first.
 
+## 1.1.1
+- `Miner error count` now counts a pool failover (`Switched to backup pool`, category `pool`). The miner's own reconnection counter does not count a failover, so a forced failover test on 2026-11-29 went uncounted. The return to the primary is not counted. `Backup pool active` is unchanged.
+- New [MINER_BEHAVIOR.md](MINER_BEHAVIOR.md): the measured power modes and tuner notes moved there from DEVELOPMENT.md, with the Web OS version they were measured on and new pool failover timing (about 4 minutes to fail over; it returns to the primary without a restart when the backup becomes unreachable). Linked early in the README.
+- DEVELOPMENT.md: the miner's tuner phase label reads `TUNE_STEPPING_UP` in every preset, not only Super ECO.
+
 ## 1.1.0
 - New `Backup pool active` binary sensor: on while the miner mines on its backup pool. The miner fails over to the backup when the primary is unreachable but doesn't return by itself, so this shows when a restart is needed to get back to the primary. It reads only the pool URLs and order from the API, never usernames or passwords; pool URLs are redacted from diagnostics.
 - Numeric sensors that showed as text now graph and keep long-term statistics: pool accepted, rejected and sent shares, solutions, SPI errors and the miner error count are counters (`total_increasing`, they reset when the miner restarts); active hashboards and CPU threads are measurements.

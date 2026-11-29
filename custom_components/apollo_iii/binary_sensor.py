@@ -2,7 +2,7 @@
 from homeassistant.components.binary_sensor import BinarySensorEntity
 from .general_errors import MinerFault
 from .restart_needed import RestartNeeded
-from .entity import ApolloEntity, miner_stats
+from .entity import ApolloEntity, active_pool, miner_stats, pool_endpoint, primary_and_backup  # noqa: F401
 
 class MinerOnline(ApolloEntity, BinarySensorEntity):
     def __init__(self, entry, coordinator):
@@ -19,27 +19,6 @@ class MinerOnline(ApolloEntity, BinarySensorEntity):
         return {"service_status": (data.get("online") or {}).get("status"),
                 "stats_stale": data.get("stale"),
                 "stats_unchanged_s": data.get("stats_unchanged_s")}
-
-def pool_endpoint(url):
-    """(host, port) from a pool URL such as stratum+tcp://host:3333, or None."""
-    rest = str(url or "").strip().split("//")[-1].split("/")[0]
-    host, _, port = rest.rpartition(":")
-    if not host or not port.isdigit():
-        return None
-    return host.lower(), int(port)
-
-
-def primary_and_backup(pools):
-    """The pools the miner was started with, as Web OS v2.1.3 picks them.
-
-    apolloapi-v2 (src/configurator.js, v2.1.3): enabled pools sorted by index;
-    the first is the primary (-host/-port), the second the backup (-host2/-port2).
-    """
-    enabled = sorted((p for p in pools or [] if p.get("enabled")),
-                     key=lambda p: p.get("index") or 0)
-    endpoints = [pool_endpoint(p.get("url")) for p in enabled[:2]]
-    return (endpoints + [None, None])[:2]
-
 
 class BackupPoolActive(ApolloEntity, BinarySensorEntity):
     """On while the miner mines on its backup pool.
@@ -59,15 +38,7 @@ class BackupPoolActive(ApolloEntity, BinarySensorEntity):
         self.async_on_remove(self.settings.async_add_listener(self._handle_coordinator_update))
 
     def _active(self):
-        stats = miner_stats(self.coordinator.data)
-        pool = (stats or {}).get("pool") or {}
-        host, port = pool.get("host"), pool.get("port")
-        if not host or port is None:
-            return None
-        try:
-            return str(host).lower(), int(port)
-        except (TypeError, ValueError):
-            return None
+        return active_pool(miner_stats(self.coordinator.data))
 
     @property
     def available(self):
