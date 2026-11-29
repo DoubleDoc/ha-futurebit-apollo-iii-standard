@@ -2,7 +2,8 @@
 
 A Home Assistant custom integration for the **FutureBit Apollo III Standard**, the miner-only Apollo III model (no Bitcoin node). On the Apollo III Full Package it covers the miner side only; see [Supported models](#supported-models). It reads the miner's local API and gives you its hashrate, power, temperatures, pool shares and health in Home Assistant, plus controls for mining, power mode and fans.
 
-Unofficial and not affiliated with FutureBit.
+> [!IMPORTANT]
+> **This is an unofficial, community-made integration.** It is not made, endorsed, sponsored or supported by FutureBit, and is not affiliated with FutureBit in any way. FutureBit and Apollo are names of FutureBit and its products, used here only to say which hardware this integration works with. Please don't contact FutureBit about this integration; [open an issue](https://github.com/DoubleDoc/ha-futurebit-apollo-iii-standard/issues) here instead. The integration's icon is an original design, not FutureBit's logo.
 
 > Tested on an Apollo III Standard running **Web OS v2.1.3** (FutureBit's Apollo software), with Home Assistant 2026.10. Other Web OS versions may report data differently; if something looks wrong, please open an issue and include your Web OS version.
 
