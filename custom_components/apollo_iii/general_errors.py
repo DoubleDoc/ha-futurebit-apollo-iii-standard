@@ -21,7 +21,7 @@ from datetime import datetime, timedelta
 import logging
 import re
 import time
-from homeassistant.components.sensor import SensorEntity
+from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass, BinarySensorEntity
 from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.util import dt as dt_util
@@ -41,6 +41,8 @@ RULES = (
 GENERIC = re.compile(r"\b(?:fatal|panic|exception|error|failed|failure)\b", re.I)
 EXCLUDE = re.compile(r"(?:\b0\s+errors?\b|\berror\s*(?:rate|count|code)\s*[:=]\s*0\b|\bno\s+errors?\b)", re.I)
 MAX_KEYS = 80
+# Every category an incident can have (RULES, CONDITIONS and unclassified log errors).
+ERROR_CATEGORIES = ["asic", "hardware", "performance", "pool", "power", "process", "thermal", "unclassified"]
 _LOGGER = logging.getLogger(__name__)
 
 # rule: (category, fatal, seconds the condition must hold before it counts, text)
@@ -340,6 +342,8 @@ class GeneralEntity(ApolloEntity):
 
 
 class MinerErrorCount(GeneralEntity, SensorEntity, RestoreEntity):
+    _attr_state_class = SensorStateClass.TOTAL_INCREASING
+
     def __init__(self, entry, monitor):
         super().__init__(entry, monitor, "miner_error_incidents")
 
@@ -371,15 +375,32 @@ class MinerLastError(GeneralEntity, SensorEntity):
 
 
 class MinerLastErrorTime(GeneralEntity, SensorEntity):
+    """The monitor keeps last_time as naive local text: HA's clock for stats
+    checks, the miner log's stamp for log errors (the same zone when the
+    controller and HA share a time zone)."""
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+
     def __init__(self, entry, monitor): super().__init__(entry, monitor, "miner_last_error_time")
+
     @property
-    def native_value(self): return self.monitor.last_time
+    def native_value(self):
+        try:
+            when = datetime.fromisoformat(str(self.monitor.last_time))
+        except ValueError:
+            return None
+        return when if when.tzinfo else when.replace(tzinfo=dt_util.get_default_time_zone())
 
 
 class MinerLastErrorCategory(GeneralEntity, SensorEntity):
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = ERROR_CATEGORIES
+
     def __init__(self, entry, monitor): super().__init__(entry, monitor, "miner_last_error_category")
+
     @property
-    def native_value(self): return self.monitor.last_category
+    def native_value(self):
+        category = self.monitor.last_category
+        return category if category in ERROR_CATEGORIES else None
 
 
 class MinerFault(GeneralEntity, BinarySensorEntity):

@@ -145,7 +145,7 @@
         "name": "Hashrate"
       },
       "load_average": {
-        "name": "Linux load average"
+        "name": "Load average (1 min)"
       },
       "log_disk_total": {
         "name": "Log disk total"
@@ -175,7 +175,17 @@
         "name": "Miner last error"
       },
       "miner_last_error_category": {
-        "name": "Miner last error category"
+        "name": "Miner last error category",
+        "state": {
+          "asic": "Hashboard (ASIC)",
+          "hardware": "Hardware",
+          "performance": "Performance",
+          "pool": "Pool",
+          "power": "Power",
+          "process": "Miner process",
+          "thermal": "Thermal",
+          "unclassified": "Unclassified"
+        }
       },
       "miner_last_error_time": {
         "name": "Miner last error time"
@@ -205,7 +215,13 @@
         "name": "Root disk used"
       },
       "service_status": {
-        "name": "Miner service status"
+        "name": "Miner service status",
+        "state": {
+          "online": "Online",
+          "offline": "Offline",
+          "pending": "Starting or stopping",
+          "error": "Error"
+        }
       },
       "solutions": {
         "name": "Miner solutions"
@@ -224,6 +240,9 @@
       }
     },
     "binary_sensor": {
+      "backup_pool_active": {
+        "name": "Backup pool active"
+      },
       "miner_fault": {
         "name": "Miner fault"
       },

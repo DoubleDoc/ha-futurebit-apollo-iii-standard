@@ -2,7 +2,16 @@
 
 All notable changes to the FutureBit Apollo III Standard integration. Newest first.
 
-## Unreleased
+## 1.1.0
+- New `Backup pool active` binary sensor: on while the miner mines on its backup pool. The miner fails over to the backup when the primary is unreachable but doesn't return by itself, so this shows when a restart is needed to get back to the primary. It reads only the pool URLs and order from the API, never usernames or passwords; pool URLs are redacted from diagnostics.
+- Numeric sensors that showed as text now graph and keep long-term statistics: pool accepted, rejected and sent shares, solutions, SPI errors and the miner error count are counters (`total_increasing`, they reset when the miner restarts); active hashboards and CPU threads are measurements.
+- `Miner uptime` is now a duration and shows as days and hours on new installs. Existing installs keep seconds until you pick **d** as the unit in the entity's settings.
+- `Controller boot time` is now a timestamp. The controller reports its local time without a zone, so its UTC offset is worked out from the miner log's timestamps.
+- `Miner last error time` is now a timestamp.
+- `Miner service status` and `Miner last error category` are now enums: fixed, translated states that automations can pick from. The state values themselves (`online`, `process` and so on) are unchanged.
+- `Load average` is now the 1-minute load as a number (renamed `Load average (1 min)`), with the 5- and 15-minute loads and process counts as attributes.
+- New brand icon: a chip with a pickaxe and a III, in FutureBit's crimson, silver and black. It is an original drawing and replaces the image cropped from FutureBit's logo. `docs/brand_icon.py` draws it.
+- DEVELOPMENT.md: the measured power modes are re-measured after the tuner settles (23–34 minutes after a start), with ± one standard deviation, maximum fan PWM and a note on how power and efficiency drift over hours. The first table averaged a few minutes after start-up and overstated power, efficiency and fan PWM. New notes on tuning after Holding and on pool failover.
 - README: new Supported models section. The Apollo III Full Package is partly supported (the miner side; not the Bitcoin node or pool software); the USB Apollo I/II are not supported.
 - README: the install section now leads with searching HACS or the Marketplace, since the integration is in the default list. Adding it as a custom repository is kept for pre-release testing.
 

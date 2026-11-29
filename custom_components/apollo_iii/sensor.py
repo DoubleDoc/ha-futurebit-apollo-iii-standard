@@ -2,7 +2,7 @@
 import logging
 from datetime import datetime, timedelta, timezone
 from homeassistant.components.sensor import SensorEntity, SensorDeviceClass, SensorStateClass
-from homeassistant.const import UnitOfTemperature, UnitOfPower, UnitOfElectricCurrent, UnitOfElectricPotential, UnitOfFrequency, PERCENTAGE
+from homeassistant.const import UnitOfTemperature, UnitOfPower, UnitOfElectricCurrent, UnitOfElectricPotential, UnitOfFrequency, UnitOfTime, PERCENTAGE
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.util import dt as dt_util
@@ -22,6 +22,9 @@ def at(data, *path):
         else:
             return None
     return data
+
+# Miner service states from apolloapi-v2 (src/services/serviceMonitor.js).
+SERVICE_STATUSES = ['online', 'offline', 'pending', 'error']
 
 MODE_LABELS = {'super_eco': 'Super ECO', 'eco': 'ECO', 'balanced': 'Balanced', 'turbo': 'Turbo'}
 
@@ -48,7 +51,7 @@ def hashrate_target(settings):
 SPECS = [
     ('cpu_temp','mcu',('temperature',),0.001,'°C',SensorDeviceClass.TEMPERATURE,SensorStateClass.MEASUREMENT,False),
     ('cpu_used','mcu',('cpu','usedPercent'),1,'%',None,SensorStateClass.MEASUREMENT,False),
-    ('cpu_threads','mcu',('cpu','threads'),1,None,None,None,True),
+    ('cpu_threads','mcu',('cpu','threads'),1,None,None,SensorStateClass.MEASUREMENT,True),
     ('memory_used','mcu',('memory','used'),1/1024,'MiB',None,SensorStateClass.MEASUREMENT,True),
     ('memory_available','mcu',('memory','available'),1/1024,'MiB',None,SensorStateClass.MEASUREMENT,True),
     ('memory_total','mcu',('memory','total'),1/1024,'MiB',None,None,True),
@@ -64,10 +67,11 @@ SPECS = [
     # chip errors are reported in the master interval stats.
     ('hashboard_error_rate','miner',('master','intervals','int_300','errorRate'),1,'%',None,SensorStateClass.MEASUREMENT,False),
     ('efficiency_j_th','miner',('slots','int_0','wattPerGHs'),1000,'J/TH',None,SensorStateClass.MEASUREMENT,False),
-    ('pool_accepted','miner',('pool','intervals','int_0','sharesAccepted'),1,None,None,None,False),
-    ('pool_rejected','miner',('pool','intervals','int_0','sharesRejected'),1,None,None,None,False),
-    ('pool_sent','miner',('pool','intervals','int_0','sharesSent'),1,None,None,None,True),
-    ('solutions','miner',('slots','int_0','solutions'),1,None,None,None,True),
+    # Counters since the miner started; they reset when it restarts.
+    ('pool_accepted','miner',('pool','intervals','int_0','sharesAccepted'),1,None,None,SensorStateClass.TOTAL_INCREASING,False),
+    ('pool_rejected','miner',('pool','intervals','int_0','sharesRejected'),1,None,None,SensorStateClass.TOTAL_INCREASING,False),
+    ('pool_sent','miner',('pool','intervals','int_0','sharesSent'),1,None,None,SensorStateClass.TOTAL_INCREASING,True),
+    ('solutions','miner',('slots','int_0','solutions'),1,None,None,SensorStateClass.TOTAL_INCREASING,True),
     ('hardware_errors','miner',('master','intervals','int_0','errors'),1,None,None,SensorStateClass.TOTAL_INCREASING,True),
     ('chip_speed_ghs','miner',('master','intervals','int_30','chipSpeed'),1,'GH/s',None,SensorStateClass.MEASUREMENT,False),
     # `osc` is the chip clock in MHz (FutureBit's -osc / "frequency" setting). Verified
@@ -75,17 +79,16 @@ SPECS = [
     # hashes per clock in both. It is fixed per power mode, not a live tuner value.
     ('chip_freq_osc','miner',('master','osc'),1,UnitOfFrequency.MEGAHERTZ,SensorDeviceClass.FREQUENCY,SensorStateClass.MEASUREMENT,False),
     ('hashrate_1h_ths','miner',('master','intervals','int_3600','bySol'),0.001,'TH/s',None,SensorStateClass.MEASUREMENT,False),
-    ('spi_errors','miner',('master','errorSpi'),1,None,None,None,True),
-    ('active_boards','miner',('master','boards'),1,None,None,None,True),
-    ('miner_uptime','miner',('master','upTime'),1,'s',None,SensorStateClass.MEASUREMENT,True),
+    ('spi_errors','miner',('master','errorSpi'),1,None,None,SensorStateClass.TOTAL_INCREASING,True),
+    ('active_boards','miner',('master','boards'),1,None,None,SensorStateClass.MEASUREMENT,True),
+    # Shown in days and hours by default (suggested unit below); seconds underneath.
+    ('miner_uptime','miner',('master','upTime'),1,UnitOfTime.SECONDS,SensorDeviceClass.DURATION,SensorStateClass.MEASUREMENT,True),
     ('pool_host','miner',('pool','host'),1,None,None,None,True),
     ('root_disk_used','mcu',('disks',0,'used'),1/1024,'MiB',None,SensorStateClass.MEASUREMENT,True),
     ('root_disk_total','mcu',('disks',0,'total'),1/1024,'MiB',None,None,True),
     ('log_disk_used','mcu',('disks',1,'used'),1/1024,'MiB',None,SensorStateClass.MEASUREMENT,True),
     ('log_disk_total','mcu',('disks',1,'total'),1/1024,'MiB',None,None,True),
-    ('controller_uptime_raw','mcu',('uptime',),1,None,None,None,True),
     ('operating_system','mcu',('operatingSystem',),1,None,None,None,True),
-    ('load_average','mcu',('loadAverage',),1,None,None,None,True),
     ('memory_cache','mcu',('memory','cache'),1/1024,'MiB',None,SensorStateClass.MEASUREMENT,True),
     ('memory_swap','mcu',('memory','swap'),1/1024,'MiB',None,SensorStateClass.MEASUREMENT,True),
     ('target_hashrate_mode','settings',('settings','minerHashrate'),1,None,None,None,False),
@@ -102,6 +105,12 @@ class ApolloSensor(ApolloEntity, SensorEntity):
         self._attr_state_class=state_class
         if diagnostic:
             self._attr_entity_category=EntityCategory.DIAGNOSTIC
+        if key == 'service_status':
+            self._attr_device_class=SensorDeviceClass.ENUM
+            self._attr_options=SERVICE_STATUSES
+        if key == 'miner_uptime':
+            # New installs only; HA keeps an existing entity's display unit.
+            self._attr_suggested_unit_of_measurement=UnitOfTime.DAYS
 
     @property
     def native_value(self):
@@ -125,6 +134,8 @@ class ApolloSensor(ApolloEntity, SensorEntity):
             return 'AUTO'
         if self.path == ('services',):
             value=next((v.get('status') for v in (value or []) if v.get('serviceName')=='miner'),None)
+            # apolloapi-v2 also reports 'unknown', which HA shows as unknown anyway.
+            return value if value in SERVICE_STATUSES else None
         if isinstance(value,(int,float)) and not isinstance(value,bool):
             return round(value*self.scale,4)
         return value
@@ -174,6 +185,73 @@ class Efficiency1h(ApolloEntity, SensorEntity):
         if not isinstance(power,(int,float)) or not isinstance(ghs,(int,float)) or ghs <= 0:
             return None
         return round(power/ghs*1000,3)
+
+class ControllerBootTime(ApolloEntity, SensorEntity):
+    """When the controller booted.
+
+    The API gives `uptime -s`: a naive time in the controller's local zone.
+    Its UTC offset comes from the miner log (see controller_utc_offset);
+    until a fresh log has been read, HA's time zone is assumed.
+    """
+    _attr_device_class=SensorDeviceClass.TIMESTAMP
+    _attr_entity_category=EntityCategory.DIAGNOSTIC
+
+    def __init__(self,entry,mcu,logs):
+        super().__init__(entry,mcu,'controller_uptime_raw')
+        self.logs=logs
+
+    async def async_added_to_hass(self):
+        await super().async_added_to_hass()
+        self.async_on_remove(self.logs.async_add_listener(self._handle_coordinator_update))
+
+    @property
+    def native_value(self):
+        raw=(self.coordinator.data or {}).get('uptime')
+        try:
+            local=datetime.strptime(str(raw),'%Y-%m-%d %H:%M:%S')
+        except ValueError:
+            return None
+        offset=(self.logs.data or {}).get('utc_offset')
+        if offset is None:
+            return local.replace(tzinfo=dt_util.get_default_time_zone())
+        return local.replace(tzinfo=timezone(offset))
+
+
+class LoadAverage(ApolloEntity, SensorEntity):
+    """The controller's 1-minute load average; 5 and 15 minutes as attributes."""
+    _attr_state_class=SensorStateClass.MEASUREMENT
+    _attr_entity_category=EntityCategory.DIAGNOSTIC
+    _attr_suggested_display_precision=2
+
+    def __init__(self,entry,mcu):
+        super().__init__(entry,mcu,'load_average')
+
+    @property
+    def _fields(self):
+        # /proc/loadavg: "0.88 0.51 0.61 3/492 1575758"
+        return str((self.coordinator.data or {}).get('loadAverage') or '').split()
+
+    @staticmethod
+    def _num(text):
+        try:
+            return float(text)
+        except (TypeError,ValueError):
+            return None
+
+    @property
+    def native_value(self):
+        fields=self._fields
+        return self._num(fields[0]) if fields else None
+
+    @property
+    def extra_state_attributes(self):
+        fields=self._fields
+        running,_,total=(fields[3] if len(fields) > 3 else '').partition('/')
+        return {'load_5_min':self._num(fields[1]) if len(fields) > 1 else None,
+                'load_15_min':self._num(fields[2]) if len(fields) > 2 else None,
+                'running_processes':int(running) if running.isdigit() else None,
+                'total_processes':int(total) if total.isdigit() else None}
+
 
 class DvfsSensor(ApolloEntity, SensorEntity):
     """Values the miner's DVFS tuner prints to its log every few seconds."""
@@ -363,6 +441,8 @@ async def async_setup_entry(hass,entry,async_add_entities):
     data=entry.runtime_data
     entities=[ApolloSensor(entry,getattr(data,spec[1]),spec) for spec in SPECS]
     entities.extend(DiskPercent(entry,data.mcu,i) for i in (0,1))
+    entities.append(ControllerBootTime(entry,data.mcu,data.logs))
+    entities.append(LoadAverage(entry,data.mcu))
     entities.append(MiningEnergy(entry,data.miner))
     entities.append(Efficiency1h(entry,data.miner))
     entities.extend(DvfsSensor(entry,data.logs,*spec) for spec in DVFS_SPECS)

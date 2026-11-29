@@ -10,7 +10,7 @@ from homeassistant.core import HomeAssistant
 from .coordinator import ApolloConfigEntry
 
 # Credentials, hardware identifiers and the pool username (often a payout address).
-TO_REDACT = {"password", "unique_id", "mac", "hwAddr", "userName", "address", "host"}
+TO_REDACT = {"password", "unique_id", "mac", "hwAddr", "userName", "address", "host", "url"}
 POOL_USER = re.compile(r"(-user2?|-pswd2?)\s+\S+")
 
 

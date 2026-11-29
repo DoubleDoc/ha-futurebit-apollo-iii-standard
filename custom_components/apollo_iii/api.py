@@ -171,10 +171,18 @@ class ApolloAPI:
             result { data { id serviceName status requestedStatus requestedAt lastChecked }}
             error { message }
           }}
+          Pool { list { result { pools { enabled url index } } error { message } } }
         }""", op="Settings.read")
+        # Only the pool URL and order are read: never usernames or passwords.
+        try:
+            pools = self.unwrap(data, "Pool", "list").get("pools") or []
+        except ApolloAPIError as err:
+            _LOGGER.debug("Pool list unavailable: %s", err)
+            pools = []
         return {
             "settings": self.unwrap(data, "Settings", "read").get("settings") or {},
             "services": self.unwrap(data, "Services", "stats").get("data") or [],
+            "pools": pools,
         }
 
     async def update_settings(self, changes):

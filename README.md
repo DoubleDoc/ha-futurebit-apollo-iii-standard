@@ -95,9 +95,11 @@ Use this only to test a version before it is released.
 | Power | Hashboard power, Hashboard current, Board voltage, Hashboard energy (estimated) |
 | Thermal | Hashboard temperature, Miner average temperature, Controller temperature, Miner fan speed, Fan PWM, Fan control setting |
 | Pool | Pool accepted shares, Pool rejected shares |
-| Health | Miner online, Miner fault, Restart needed, Miner error count, Miner last error, Miner last error time, Miner last error category, Chip error rate (5 min), Miner service status, CPU usage |
+| Health | Miner online, Miner fault, Restart needed, Backup pool active, Miner error count, Miner last error, Miner last error time, Miner last error category, Chip error rate (5 min), Miner service status, CPU usage |
 
 **Diagnostic:** Tuning state (Adjusting / Holding), chip errors since miner start, maximum temperature, active hashboards, SPI errors, solutions, pool host, sent shares, miner uptime, controller boot time, operating system, CPU threads, load average, memory and disk usage.
+
+Counters (shares, solutions, errors) and other numbers have a state class, so they graph and keep long-term statistics. `Miner uptime` is a duration shown in days and hours (new installs; on an existing install, choose **d** as its unit in the entity's settings). `Controller boot time` and `Miner last error time` are timestamps.
 
 ## How the health monitoring works
 
@@ -113,6 +115,8 @@ Use this only to test a version before it is released.
 | Hashboard not powered | 1 minute |
 | Pool reconnection | immediately |
 | Miner restarted without anyone asking | immediately |
+
+`Backup pool active` turns on while the miner mines on its backup pool (the second pool in the Apollo dashboard's pool settings). The miner switches to the backup when the primary pool is unreachable, but it does not switch back by itself when the primary recovers; a miner restart starts it on the primary again. Its attributes show the active, primary and backup pools.
 
 Error messages that appear in the miner's log are also counted. A `no ASIC is detected for brd N` message (the hashboard's chips were not found at start) counts as a serious fault with category `asic`, once per miner start. Because the log is only a short snapshot that scrolls quickly, the same failure is also caught by the stats checks: an unpowered hashboard, or no hashrate after 5 minutes. A deliberately stopped miner, and restarts within 15 minutes of a start, stop, restart or setting change, are not faults.
 

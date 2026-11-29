@@ -47,6 +47,25 @@ def _clock_skew(stamp):
     return abs((dt_util.utcnow() - when).total_seconds())
 
 
+def controller_utc_offset(stamp, utc_stamp):
+    """The controller's UTC offset, from a local log stamp and a UTC timestamp.
+
+    The miner log is stamped in the controller's local time, and the API's
+    `timestamp` is UTC from the same clock, read moments later. Rounded to
+    15 minutes, so a log line a few seconds or minutes old still gives the
+    right offset. None if either is missing or the result is implausible.
+    """
+    try:
+        local = datetime.strptime(stamp, "%Y-%m-%d %H:%M:%S")
+        utc = datetime.fromisoformat(str(utc_stamp).replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return None
+    if utc.tzinfo is None:
+        return None
+    seconds = round((local - utc.replace(tzinfo=None)).total_seconds() / 900) * 900
+    return timedelta(seconds=seconds) if abs(seconds) <= 14 * 3600 else None
+
+
 def miner_fetcher(api):
     """get_miner plus staleness: the stats file can stop updating while the
     miner service still reports online, which would freeze every value."""
@@ -84,8 +103,10 @@ def miner_fetcher(api):
 def log_fetcher(api):
     """Miner log snapshot plus parsed DVFS values and their staleness."""
     tracker = ChangeTracker()
+    offset = None
 
     async def fetch():
+        nonlocal offset
         data = dict(await api.get_miner_logs())
         items = entries(data.get("content"))
         dvfs = parse_dvfs(items)
@@ -93,6 +114,12 @@ def log_fetcher(api):
         data["dvfs"] = dvfs
         data["dvfs_stale"] = (not dvfs.get("stamp")
                               or tracker.age(dvfs.get("stamp")) > LOG_STALE_AFTER)
+        if not data["dvfs_stale"]:
+            found = controller_utc_offset(dvfs.get("stamp"), data.get("timestamp"))
+            if found is not None:  # timedelta(0) (a UTC controller) is falsy
+                offset = found
+        # Kept from the last fresh log, so it survives a stopped miner.
+        data["utc_offset"] = offset
         _LOGGER.debug("Log snapshot: %d lines, %d entries; DVFS %s (target %s TH/s, %s V, phase %s)%s",
                       len((data.get("content") or "").splitlines()), len(items),
                       "stale" if data["dvfs_stale"] else "fresh", dvfs.get("target_ths"),

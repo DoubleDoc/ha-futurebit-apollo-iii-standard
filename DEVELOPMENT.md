@@ -32,6 +32,8 @@ Login is `Auth.login(password)`, which returns a JWT. A wrong password is a Grap
 ### Miner quirks the code depends on
 - **The MINER log is a screen snapshot,** not a file: `screen -X hardcopy` of the miner's terminal, about 25 lines, hard-wrapped at 80 columns. `logparse.py` joins wrapped lines. It scrolls in seconds, so the fault monitor uses the stats, not the log, as its main signal.
 - **DVFS log lines** (every ~3 s) are the only source of the active hashrate target, board voltage setpoint, fan PWM and tuner phase. The phase label stays at `TUNE_STEPPING_UP` indefinitely in Super ECO, so `Tuning state` reports observed changes instead.
+- **Holding is not the end of tuning.** `Tuning state` reads Holding once the board voltage setpoint and chip clock (`osc`) have not changed for 10 minutes. After a start, the tuner settles in 23–34 minutes (Measured power modes), then keeps trimming the voltage in 5 mV steps, hours apart. Each step shows Adjusting again for 10 minutes. Measured 2026-11-27/28: Super ECO stepped 4 times in 23.5 h after its first Holding (5.18 to 5.20 V), Eco and Balanced once each in their 30-minute windows. The chip clock never changed after the start in any mode. The fan has its own controller that adjusts PWM continuously (for example 13–14 % in Super ECO), and `Tuning state` ignores it. One 30-second reading of 5.53 V in Super ECO, between two of 5.18 V, is unexplained: it fits both a brief voltage step and a stray log line.
+- **Apollo III pool failover (Web OS v2.1.3):** `configurator.js` passes the first two enabled pools by `index` as `-host/-port` and `-host2/-port2`. The miner switches to the backup when the primary becomes unreachable, but does not switch back when the primary recovers; a miner restart starts it on the primary. On 2026-11-27 it stayed on the backup for 16.6 hours after a one-minute outage. The miner binary has no command interface to switch pools. `Backup pool active` compares the stats `pool.host`/`port` with `Pool.list`.
 - **Slot-level `errors` / `errorRate` are always 0** on the Apollo III. Chip errors are in `master.intervals.int_*`.
 - **Hashrate fields:** the `Hashrate` sensor reads `slots.int_0.ghs`; the fault monitor and the debug log use `master.intervals.int_30.bySol` (falling back to `ghs`). The two carry the same value. The 1 h average is `int_3600.bySol`. In `master.intervals`, `int_0` covers the whole miner run.
 - **Settings apply only at miner start.** `Settings.update` rewrites the config file; the miner reads it once. `configurator.js` uses `minerHashrate` only in `custom` mode, spells Super ECO `supereco` on the command line, treats 0 or null fan values as unset, and lets a fixed PWM override the temperature target. `restart_needed.py` mirrors that logic.
@@ -41,39 +43,42 @@ Login is `Auth.login(password)`, which returns a JWT. A wrong password is a Grap
 - **Hostname** is `futurebit-apollo-3` on every unit, so entries are keyed by the controller MAC (`Mcu.stats.network[eth0].mac`).
 
 ### Measured power modes
-Measured on 2026-11-16 on one Apollo III Standard (21 chips, Web OS v2.1.3) at one room temperature. Each preset was started from Home Assistant with a miner restart and sampled every 15 s from the API; steady state is the mean of about 3 minutes of samples after the start-up errors cleared. Board voltage, fan PWM and the hashrate target come from the DVFS log.
+Measured on one Apollo III Standard (21 chips, Web OS v2.1.3) at one room temperature, re-measured on 2026-11-27/28. Each preset ran from a miner restart until `Tuning state` read Holding, then 30 more minutes. Steady state is the time-weighted mean of that 30-minute window, sampled every 15 s (about 120 samples), with ± one standard deviation. Board voltage and fan PWM come from the DVFS log.
 
-| Mode | Chip freq | Hashrate | Power | Efficiency | Max chip temp | Board voltage | Fan PWM | Stable at | Peak temp | Peak power |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Super ECO | 409 MHz | 8.01 TH/s | 91 W | 11.3 J/TH | 56 °C | 5.37 V | 14 % | 190 s | 60 °C | 110 W |
-| Eco | 614 MHz | 12.11 TH/s | 166 W | 13.7 J/TH | 65 °C | 6.11 V | 28 % | 220 s | 71 °C | 187 W |
-| Balanced | 767 MHz | 15.19 TH/s | 243 W | 16.0 J/TH | 73 °C | 6.64 V | 47 % | 241 s | 82 °C | 275 W |
-| Turbo | 921 MHz | 18.23 TH/s | 340 W | 18.6 J/TH | 81 °C | 7.12 V | 100 % | 300 s | 90 °C | 369 W |
+| Mode | Chip clock | Hashrate | Power | Efficiency | Max chip temp | Board voltage | Fan PWM | Fan PWM max (steady / warm-up) | Tuner settled (Holding) | Peak temp | Peak power |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Super ECO | 409 MHz | 8.04 ± 0.04 TH/s | 82.7 ± 1.4 W | 10.28 ± 0.17 J/TH | 57 °C | 5.18 V | 13 % | 14 % / 15 % | 24.7 min | 59 °C | 103 W |
+| Eco | 614 MHz | 12.21 ± 0.05 TH/s | 161.6 ± 1.9 W | 13.23 ± 0.19 J/TH | 66 °C | 5.93 V | 24 % | 24 % / 32 % | 25.5 min | 69 °C | 184 W |
+| Balanced | 767 MHz | 15.30 ± 0.05 TH/s | 235.8 ± 2.7 W | 15.41 ± 0.20 J/TH | 74 °C | 6.40 V | 41 % | 41 % / 53 % | 23.1 min | 82 °C | 273 W |
+| Turbo | 921 MHz | 18.36 ± 0.05 TH/s | 315.4 ± 1.9 W | 17.18 ± 0.11 J/TH | 79 °C | 6.79 V | 84 % | 84 % / 100 % | 33.5 min | 90 °C | 376 W |
 
-More steady-state readings (same samples):
+More steady-state readings (same windows):
 
-| Mode | Chip speed | Hashes per clock | Avg chip temp | Board temp | Chip voltage (mean) | Hit rate | Fan | Chip errors (30 s) |
+| Mode | Chip speed | Hashes per clock | Avg chip temp | Board temp | Chip voltage (mean) | Hit rate | Fan | Chip errors (5 min) |
 |---|---|---|---|---|---|---|---|---|
-| Super ECO | 382 GH/s | 933 | 54.1 °C | 52.8 °C | 0.248 V | 0.995 | 1,538 rpm | 1.11 % |
-| Eco | 577 GH/s | 939 | 57.6 °C | 55.7 °C | 0.278 V | 0.999 | 2,456 rpm | 0.62 % |
-| Balanced | 723 GH/s | 943 | 63.3 °C | 60.3 °C | 0.298 V | 0.999 | 3,637 rpm | 0.62 % |
-| Turbo | 868 GH/s | 943 | 69.6 °C | 64.5 °C | 0.315 V | 1.000 | 5,893 rpm | 0.60 % |
+| Super ECO | 383 GH/s | 936 | 55.5 °C | 54.2 °C | 0.245 V | 0.980 | 1,483 rpm | 1.07 % |
+| Eco | 582 GH/s | 947 | 59.0 °C | 57.0 °C | 0.270 V | 0.999 | 2,311 rpm | 0.07 % |
+| Balanced | 729 GH/s | 950 | 64.0 °C | 62.0 °C | 0.288 V | 1.000 | 3,335 rpm | 0.02 % |
+| Turbo | 874 GH/s | 949 | 68.0 °C | 63.0 °C | 0.302 V | 0.999 | 5,557 rpm | 0.00 % |
 
-Start-up, as miner uptime (fault monitor of integration v1.0.7):
+Start-up, as miner uptime (measured 2026-11-16, fault monitor of integration v1.0.7):
 
-| Mode | First hashes | Chip errors under 5 % (30 s) | Stable | Start-up errors cleared (5 min) | Peak chip errors | Fault raised |
+| Mode | First hashes | Chip errors under 5 % (30 s) | Hashrate stable | Start-up errors cleared (5 min) | Peak chip errors | Fault raised |
 |---|---|---|---|---|---|---|
 | Super ECO | 50 s | 190 s | 190 s | 370 s | 66.6 % | no |
 | Eco | 40 s | 210 s | 220 s | 400 s | 92.9 % | no |
 | Balanced | 81 s | 171 s | 241 s | 401 s | 65.9 % | no |
 | Turbo | 40 s | 280 s | 300 s | 420 s | 82.7 % | no |
 
-- "Stable at" is miner uptime after which every sample stayed within 5 % of the steady hashrate with the 30-second chip error rate under 5 %. Peak values cover the run from restart to the end of sampling.
+- **Two kinds of "settled".** Hashrate is held at the preset's target and settles in 3–5 minutes ("Hashrate stable": every sample within 5 % of the steady hashrate, 30-second chip errors under 5 %). The tuner keeps lowering the board voltage for much longer: Holding came after 23–34 minutes. Power, efficiency, voltage, fan PWM and temperature are only settled after Holding. The first version of this table (2026-11-16) averaged about 3 minutes after the start-up errors cleared, so its voltage, power and efficiency were 3–10 % too high and its fan PWM 7–19 % too high.
+- **Variability.** Within each 30-minute window, hashrate varies by 0.3–0.5 % (one standard deviation) and power and efficiency by 0.6–1.7 %; single readings reach further (for example Balanced power 232–259 W). Over longer periods power moves more: in 23.5 hours of Super ECO after Holding, 30-minute means of power ranged 82.6–94.3 W and efficiency 10.27–11.71 J/TH, while hashrate stayed within 8.034–8.060 TH/s and chip temperature and fan PWM were steady. The cause is not known. Each mode above has one 30-minute window, so expect its power and efficiency to be within roughly ±7 % of the value shown at other times. Super ECO's window happened to be the lowest of its day (its 23.5-hour means: 88.9 W, 11.05 J/TH).
+- **Fan headroom.** "Fan PWM max" is the highest reading in the steady window and during warm-up (from one minute after the start, because the fan reports a start-up duty first). Super ECO to Balanced never exceed 53 %. Turbo pins the fan at 100 % during warm-up (from 6.5 to about 17 minutes) and settles at 84 %, so it has little cooling headroom.
+- After Holding, the tuner still trims the board voltage in 5 mV steps, hours apart; the chip clock never changes after the start (see Miner quirks).
 - Every start has a burst of chip errors (peaks of 66–93 %). The 30-second rate falls under 5 % within 171–280 s, but the 5-minute rate keeps the burst until 370–420 s. That is why the `high_error_rate` check waits out the startup grace and also requires the 30-second rate.
-- The tuner phase read `TUNE_STEPPING_UP` and the DVFS state `NORMAL` in every mode.
-- Turbo runs the fan at 100 % PWM, so it has no cooling headroom.
+- The miner's tuner phase read `TUNE_STEPPING_UP` and the DVFS state `NORMAL` in every mode, including after Holding.
+- Super ECO's run started with a miner restart on 2026-11-27 that was not sent from Home Assistant; the other three were restarted from Home Assistant on 2026-11-28.
 
-![Hashrate and power from miner restart to stable, for each power mode](docs/power-modes.svg)
+![Hashrate and power in the first minutes after a miner restart, for each power mode (2026-11-16 runs)](docs/power-modes.svg)
 
 ### Modules
 | File | Role |
