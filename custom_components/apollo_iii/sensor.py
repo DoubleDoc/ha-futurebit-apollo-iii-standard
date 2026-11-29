@@ -289,8 +289,8 @@ DVFS_SPECS = (
 class TuningActivity(ApolloEntity, SensorEntity, RestoreEntity):
     """Whether the DVFS tuner is actually changing anything.
 
-    The miner's own phase label is misleading: in Super ECO it stays at
-    TUNE_STEPPING_UP indefinitely while voltage and frequency are constant.
+    The miner's own phase label is misleading: in every preset it stays at
+    TUNE_STEPPING_UP, during tuning and after voltage and frequency settle.
     "Adjusting" means the board voltage setpoint or chip frequency (osc)
     changed, or the tuner logged an action, within TUNING_WINDOW; otherwise
     "Holding". Unknown until it has watched for TUNING_WINDOW (first install;
