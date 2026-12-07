@@ -2,6 +2,11 @@
 
 All notable changes to the FutureBit Apollo III Standard integration. Newest first.
 
+## Unreleased
+- Documentation only; the integration's behavior is unchanged.
+- Tested on FutureBit's Web OS v2.1.4 beta (integration v1.1.1, Home Assistant 2026.11): every sensor reports, and power-mode changes and restarts work. Pool failover was tested on v2.1.3 only. The README lists the beta as tested.
+- MINER_BEHAVIOR.md: all four power modes re-measured on the v2.1.4 beta, with 60-minute windows after the tuner settles and the v2.1.3 values alongside. Hashrate is 0.2–1.0 % higher; Balanced and Turbo settle 85–95 mV lower with about 2 % less power; Super ECO and Eco are within v2.1.3's drift. Turbo's warm-up fan stops at 80 % instead of 100 %, and the tuner took 26–36 minutes to settle (v2.1.3: 23–34).
+
 ## 1.1.1
 - `Miner error count` now counts a pool failover (`Switched to backup pool`, category `pool`). The miner's own reconnection counter does not count a failover, so a forced failover test on 2026-11-29 went uncounted. The return to the primary is not counted. `Backup pool active` is unchanged.
 - New [MINER_BEHAVIOR.md](MINER_BEHAVIOR.md): the measured power modes and tuner notes moved there from DEVELOPMENT.md, with the Web OS version they were measured on and new pool failover timing (about 4 minutes to fail over; it returns to the primary without a restart when the backup becomes unreachable). Linked early in the README.
