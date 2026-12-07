@@ -5,9 +5,9 @@ A Home Assistant custom integration for the **FutureBit Apollo III Standard**, t
 > [!IMPORTANT]
 > **This is an unofficial, community-made integration.** It is not made, endorsed, sponsored or supported by FutureBit, and is not affiliated with FutureBit in any way. FutureBit and Apollo are names of FutureBit and its products, used here only to say which hardware this integration works with. Please don't contact FutureBit about this integration; [open an issue](https://github.com/DoubleDoc/ha-futurebit-apollo-iii-standard/issues) here instead. The integration's icon is an original design, not FutureBit's logo.
 
-> Tested on an Apollo III Standard running **Web OS v2.1.3** (FutureBit's Apollo software), with Home Assistant 2026.10. Other Web OS versions may report data differently; if something looks wrong, please open an issue and include your Web OS version.
+> Tested on an Apollo III Standard running **Web OS v2.1.3** (FutureBit's Apollo software), with Home Assistant 2026.10, and on the **Web OS v2.1.4 beta** with Home Assistant 2026.11 (integration v1.1.1: every sensor reporting, power-mode changes and restarts working; pool failover was tested on v2.1.3 only). Other Web OS versions may report data differently; if something looks wrong, please open an issue and include your Web OS version.
 
-**How the miner actually behaves:** measured power, efficiency and temperatures for each power mode, tuner timing, start-up, and pool failover timing are in [MINER_BEHAVIOR.md](MINER_BEHAVIOR.md) (measured on Web OS v2.1.3).
+**How the miner actually behaves:** measured power, efficiency and temperatures for each power mode, tuner timing, start-up, and pool failover timing are in [MINER_BEHAVIOR.md](MINER_BEHAVIOR.md) (measured on Web OS v2.1.3; power modes also on the v2.1.4 beta).
 
 ## Features
 
@@ -20,7 +20,7 @@ A Home Assistant custom integration for the **FutureBit Apollo III Standard**, t
 
 ## Requirements
 
-- A FutureBit Apollo III **Standard** (or the miner side of a Full Package, see below) on your network, with its Apollo web dashboard set up (you need the dashboard password). Tested with Web OS v2.1.3.
+- A FutureBit Apollo III **Standard** (or the miner side of a Full Package, see below) on your network, with its Apollo web dashboard set up (you need the dashboard password). Tested with Web OS v2.1.3 and the v2.1.4 beta.
 - Home Assistant 2026.3 or newer.
 
 ## Supported models
