@@ -21,19 +21,19 @@ Measured on the same unit after updating to FutureBit's v2.1.4 beta (API `7ca86c
 
 | Mode | Chip clock | Hashrate | Power | Efficiency | Max chip temp | Board voltage | Fan PWM | Fan PWM max (steady / warm-up) | Tuner settled (Holding) | Peak temp | Peak power |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Super ECO | 409 MHz | 8.12 ± 0.04 TH/s (8.04) | 89.4 ± 3.6 W (82.7) | 11.01 ± 0.44 J/TH (10.28) | 57 °C (57) | 5.22 V (5.18) | 14 % (13) | 14 % / 20 % | 36.1 min after the reboot, 33.8 min after a restart (24.7) | 61 °C / 63 °C | 124 W / 118 W |
-| Eco | 614 MHz | 12.27 ± 0.05 TH/s (12.21) | 161.2 ± 1.5 W (161.6) | 13.14 ± 0.13 J/TH (13.23) | 66 °C (66) | 5.93 V (5.93) | 28 % (24) | 28 % / 36 % | 32.6 min (25.5) | 69 °C | 187 W |
-| Balanced | 767 MHz | 15.34 ± 0.05 TH/s (15.30) | 230.9 ± 1.7 W (235.8) | 15.06 ± 0.12 J/TH (15.41) | 75 °C (74) | 6.315 V (6.40) | 42 % (41) | 42 % / 49 % | 29.3 min (23.1) | 84 °C | 263 W |
-| Turbo | 921 MHz | 18.40 ± 0.06 TH/s (18.36) | 309.5 ± 1.9 W (315.4) | 16.82 ± 0.11 J/TH (17.18) | 80 °C (79) | 6.695 V (6.79) | 80 % (84) | 80 % / 80 % | 26.4 min (33.5) | 90 °C | 344 W |
+| Super ECO | 409 MHz | 8.12 ± 0.04 TH/s (8.04) | 89.4 ± 3.6 W (82.7) | 11.01 ± 0.44 J/TH (10.28) | 57 °C (57) | 5.22 V (5.18) | 14 % (13) | 14 % / 20 % (14 % / 15 %) | 36.1 min after the reboot, 33.8 min after a restart (24.7) | 61 °C / 63 °C (59) | 124 W / 118 W (103) |
+| Eco | 614 MHz | 12.27 ± 0.05 TH/s (12.21) | 161.2 ± 1.5 W (161.6) | 13.14 ± 0.13 J/TH (13.23) | 66 °C (66) | 5.93 V (5.93) | 28 % (24) | 28 % / 36 % (24 % / 32 %) | 32.6 min (25.5) | 69 °C (69) | 187 W (184) |
+| Balanced | 767 MHz | 15.34 ± 0.05 TH/s (15.30) | 230.9 ± 1.7 W (235.8) | 15.06 ± 0.12 J/TH (15.41) | 75 °C (74) | 6.315 V (6.40) | 42 % (41) | 42 % / 49 % (41 % / 53 %) | 29.3 min (23.1) | 84 °C (82) | 263 W (273) |
+| Turbo | 921 MHz | 18.40 ± 0.06 TH/s (18.36) | 309.5 ± 1.9 W (315.4) | 16.82 ± 0.11 J/TH (17.18) | 80 °C (79) | 6.695 V (6.79) | 80 % (84) | 80 % / 80 % (84 % / 100 %) | 26.4 min (33.5) | 90 °C (90) | 344 W (376) |
 
 More steady-state readings (same windows):
 
 | Mode | Chip speed | Hashes per clock | Avg chip temp | Board temp | Chip voltage (mean) | Hit rate | Fan | Chip errors (5 min) |
 |---|---|---|---|---|---|---|---|---|
-| Super ECO | 387 GH/s | 945 | 55.0 °C | 54.0 °C | 0.241 V | 0.993 | 1,611 rpm | 0.72 % |
-| Eco | 584 GH/s | 952 | 58.2 °C | 56.0 °C | 0.270 V | 1.000 | 2,539 rpm | 0.05 % |
-| Balanced | 730 GH/s | 952 | 65.0 °C | 62.3 °C | 0.284 V | 1.000 | 3,393 rpm | 0.00 % |
-| Turbo | 876 GH/s | 951 | 69.0 °C | 65.0 °C | 0.298 V | 1.000 | 5,336 rpm | 0.00 % |
+| Super ECO | 387 GH/s (383) | 945 (936) | 55.0 °C (55.5) | 54.0 °C (54.2) | 0.241 V (0.245) | 0.993 (0.980) | 1,611 rpm (1,483) | 0.72 % (1.07) |
+| Eco | 584 GH/s (582) | 952 (947) | 58.2 °C (59.0) | 56.0 °C (57.0) | 0.270 V (0.270) | 1.000 (0.999) | 2,539 rpm (2,311) | 0.05 % (0.07) |
+| Balanced | 730 GH/s (729) | 952 (950) | 65.0 °C (64.0) | 62.3 °C (62.0) | 0.284 V (0.288) | 1.000 (1.000) | 3,393 rpm (3,335) | 0.00 % (0.02) |
+| Turbo | 876 GH/s (874) | 951 (949) | 69.0 °C (68.0) | 65.0 °C (63.0) | 0.298 V (0.302) | 1.000 (0.999) | 5,336 rpm (5,557) | 0.00 % (0.00) |
 
 - **Compared with v2.1.3.** Hashrate is 0.2–1.0 % higher in every mode. In Balanced and Turbo the tuner settled 85–95 mV lower, with about 2 % less power and better efficiency. Super ECO and Eco are within the drift measured on v2.1.3 (see Variability below): Super ECO's v2.1.3 table window was unusually low, and against the 24 hours of Super ECO on v2.1.3 just before the update (88.3 W, 10.95 J/TH, time-weighted) it differs by about 1 %. Each mode has one window per version (two for Super ECO on v2.1.4), and the differences are smaller than that drift, so they are not established as an effect of the release.
 - **Fan.** In Turbo the warm-up fan rose steadily to 80 % and never pinned at 100 % as it did on v2.1.3; peak power was lower (344 W against 376 W) and the peak chip temperature the same (90 °C). In steady Turbo the fan ran 4 points lower and the chips about 1 °C warmer. In Eco the fan ran 4 points higher. Room temperature was not measured on either occasion.
