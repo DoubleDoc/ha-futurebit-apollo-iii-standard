@@ -6,14 +6,43 @@ How one FutureBit Apollo III Standard actually behaves, measured through this in
 
 | | |
 |---|---|
-| Apollo software | **Web OS v2.1.3** (shown in the Apollo dashboard; the miner API does not report it) |
+| Apollo software | **Web OS v2.1.3** (shown in the Apollo dashboard; the miner API does not report it). Power modes were also measured on the **Web OS v2.1.4 beta** |
 | Controller OS | Ubuntu 26.04 (as reported by the integration's `Operating system` sensor) |
 | Hardware | One Apollo III Standard, one hashboard with 21 chips, at one room temperature |
-| Integration | v1.0.7 (start-up runs, 2026-11-16), v1.0.10 (power modes, 2026-11-27/28), v1.1.0 (pool failover test, 2026-11-29) |
+| Integration | v1.0.7 (start-up runs, 2026-11-16), v1.0.10 (power modes, 2026-11-27/28), v1.1.0 (pool failover test, 2026-11-29), v1.1.1 (power modes on the v2.1.4 beta, 2026-12-06/07) |
 
 **Results can change with a new Web OS or miner release.** The tuner, power modes and pool handling are all in FutureBit's software, so a future release may give different numbers or behavior. Each section below says when it was measured. If you see different results, please [open an issue](https://github.com/DoubleDoc/ha-futurebit-apollo-iii-standard/issues) and include your Web OS version.
 
 ## Measured power modes
+
+### Web OS v2.1.4 beta (2026-12-06/07)
+
+Measured on the same unit after updating to FutureBit's v2.1.4 beta (API `7ca86c7`, UI `4620c77`), with the same method as v2.1.3 below but a **60-minute** window: each preset ran from a miner restart until `Tuning state` read Holding, then 60 more minutes. Steady state is the time-weighted mean of that window, sampled every 15 s (about 240 samples), with ± one standard deviation. Modes were changed and the miner restarted from Home Assistant (the mode select, then the restart button). Super ECO was measured twice: once from the full reboot at the end of the Web OS update, and once from a restart straight after Turbo. The two windows agreed within 0.2 % on hashrate, power and efficiency, and exactly on board voltage, chip temperatures and fan PWM, so Super ECO's steady values pool both (120 minutes); its time to Holding and peaks are listed per start. The v2.1.3 values are in brackets.
+
+| Mode | Chip clock | Hashrate | Power | Efficiency | Max chip temp | Board voltage | Fan PWM | Fan PWM max (steady / warm-up) | Tuner settled (Holding) | Peak temp | Peak power |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Super ECO | 409 MHz | 8.12 ± 0.04 TH/s (8.04) | 89.4 ± 3.6 W (82.7) | 11.01 ± 0.44 J/TH (10.28) | 57 °C (57) | 5.22 V (5.18) | 14 % (13) | 14 % / 20 % | 36.1 min after the reboot, 33.8 min after a restart (24.7) | 61 °C / 63 °C | 124 W / 118 W |
+| Eco | 614 MHz | 12.27 ± 0.05 TH/s (12.21) | 161.2 ± 1.5 W (161.6) | 13.14 ± 0.13 J/TH (13.23) | 66 °C (66) | 5.93 V (5.93) | 28 % (24) | 28 % / 36 % | 32.6 min (25.5) | 69 °C | 187 W |
+| Balanced | 767 MHz | 15.34 ± 0.05 TH/s (15.30) | 230.9 ± 1.7 W (235.8) | 15.06 ± 0.12 J/TH (15.41) | 75 °C (74) | 6.315 V (6.40) | 42 % (41) | 42 % / 49 % | 29.3 min (23.1) | 84 °C | 263 W |
+| Turbo | 921 MHz | 18.40 ± 0.06 TH/s (18.36) | 309.5 ± 1.9 W (315.4) | 16.82 ± 0.11 J/TH (17.18) | 80 °C (79) | 6.695 V (6.79) | 80 % (84) | 80 % / 80 % | 26.4 min (33.5) | 90 °C | 344 W |
+
+More steady-state readings (same windows):
+
+| Mode | Chip speed | Hashes per clock | Avg chip temp | Board temp | Chip voltage (mean) | Hit rate | Fan | Chip errors (5 min) |
+|---|---|---|---|---|---|---|---|---|
+| Super ECO | 387 GH/s | 945 | 55.0 °C | 54.0 °C | 0.241 V | 0.993 | 1,611 rpm | 0.72 % |
+| Eco | 584 GH/s | 952 | 58.2 °C | 56.0 °C | 0.270 V | 1.000 | 2,539 rpm | 0.05 % |
+| Balanced | 730 GH/s | 952 | 65.0 °C | 62.3 °C | 0.284 V | 1.000 | 3,393 rpm | 0.00 % |
+| Turbo | 876 GH/s | 951 | 69.0 °C | 65.0 °C | 0.298 V | 1.000 | 5,336 rpm | 0.00 % |
+
+- **Compared with v2.1.3.** Hashrate is 0.2–1.0 % higher in every mode. In Balanced and Turbo the tuner settled 85–95 mV lower, with about 2 % less power and better efficiency. Super ECO and Eco are within the drift measured on v2.1.3 (see Variability below): Super ECO's v2.1.3 table window was unusually low, and against the 24 hours of Super ECO on v2.1.3 just before the update (88.3 W, 10.95 J/TH, time-weighted) it differs by about 1 %. Each mode has one window per version (two for Super ECO on v2.1.4), and the differences are smaller than that drift, so they are not established as an effect of the release.
+- **Fan.** In Turbo the warm-up fan rose steadily to 80 % and never pinned at 100 % as it did on v2.1.3; peak power was lower (344 W against 376 W) and the peak chip temperature the same (90 °C). In steady Turbo the fan ran 4 points lower and the chips about 1 °C warmer. In Eco the fan ran 4 points higher. Room temperature was not measured on either occasion.
+- **Time to Holding** was 26–36 minutes. Super ECO, Eco and Balanced took 6–11 minutes longer than on v2.1.3, Turbo 7 minutes less. In the slower runs the board voltage came within 0.03 V of its final value after 10–15 minutes, then kept making small corrections (up to 0.08 V from the final value) for another 9–11 minutes; each one restarts Holding's 10-minute count (see [Tuner behavior](#tuner-behavior)).
+- No voltage step occurred in any v2.1.4 window, and `Tuning state` read Holding throughout.
+- **Peaks** are the highest readings from the start to the end of the window. Super ECO's second start came straight after Turbo with the chips still warm, so its peaks (63 °C, 118 W) are not a cold start; the first (61 °C, 124 W) followed a full reboot.
+
+### Web OS v2.1.3 (2026-11-27/28)
+
 Measured on one Apollo III Standard (21 chips, Web OS v2.1.3) at one room temperature, re-measured on 2026-11-27/28. Each preset ran from a miner restart until `Tuning state` read Holding, then 30 more minutes. Steady state is the time-weighted mean of that 30-minute window, sampled every 15 s (about 120 samples), with ± one standard deviation. Board voltage and fan PWM come from the DVFS log.
 
 | Mode | Chip clock | Hashrate | Power | Efficiency | Max chip temp | Board voltage | Fan PWM | Fan PWM max (steady / warm-up) | Tuner settled (Holding) | Peak temp | Peak power |
