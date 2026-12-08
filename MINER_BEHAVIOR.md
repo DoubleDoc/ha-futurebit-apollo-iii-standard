@@ -15,7 +15,7 @@ How one FutureBit Apollo III Standard actually behaves, measured through this in
 
 ## Measured power modes
 
-### Web OS v2.1.4 beta (2026-12-06/07)
+### Web OS v2.1.4 beta (2026-12-06/08)
 
 Measured on the same unit after updating to FutureBit's v2.1.4 beta (API `7ca86c7`, UI `4620c77`), with the same method as v2.1.3 below but a **60-minute** window: each preset ran from a miner restart until `Tuning state` read Holding, then 60 more minutes. Steady state is the time-weighted mean of that window, sampled every 15 s (about 240 samples), with ± one standard deviation. Modes were changed and the miner restarted from Home Assistant (the mode select, then the restart button). Super ECO was measured twice: once from the full reboot at the end of the Web OS update, and once from a restart straight after Turbo. The two windows agreed within 0.2 % on hashrate, power and efficiency, and exactly on board voltage, chip temperatures and fan PWM, so Super ECO's steady values pool both (120 minutes); its time to Holding and peaks are listed per start. The v2.1.3 values are in brackets.
 
