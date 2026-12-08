@@ -9,7 +9,7 @@ How one FutureBit Apollo III Standard actually behaves, measured through this in
 | Apollo software | **Web OS v2.1.3** (shown in the Apollo dashboard; the miner API does not report it). Power modes were also measured on the **Web OS v2.1.4 beta** |
 | Controller OS | Ubuntu 26.04 (as reported by the integration's `Operating system` sensor) |
 | Hardware | One Apollo III Standard, one hashboard with 21 chips, at one room temperature |
-| Integration | v1.0.7 (start-up runs, 2026-11-16), v1.0.10 (power modes, 2026-11-27/28), v1.1.0 (pool failover test, 2026-11-29), v1.1.1 (power modes on the v2.1.4 beta, 2026-12-06/07) |
+| Integration | v1.0.7 (start-up runs, 2026-11-16), v1.0.10 (power modes, 2026-11-27/28), v1.1.0 (pool failover test, 2026-11-29), v1.1.1 (power modes on the v2.1.4 beta, 2026-12-06/08) |
 
 **Results can change with a new Web OS or miner release.** The tuner, power modes and pool handling are all in FutureBit's software, so a future release may give different numbers or behavior. Each section below says when it was measured.
 
