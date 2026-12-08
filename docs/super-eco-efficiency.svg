@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 340" width="720" height="340" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#8b949e">
+<title>Apollo III Standard: Super ECO efficiency distribution after Holding, v2.1.4 beta vs v2.1.3</title>
+<style>.h{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;font-size:14px;font-weight:600}</style>
+<text x="50" y="18" class="h">Super ECO efficiency, share of time after Holding</text>
+<text x="50" y="36">time-weighted, 0.1 J/TH bins (HA polls every 15 s)</text>
+<rect x="50" y="47" width="12" height="9" fill="#4a7fd4" fill-opacity="0.55" stroke="#4a7fd4" stroke-width="1"/><text x="68" y="56">v2.1.4 beta · 31.7 h (Dec 7–8)</text>
+<rect x="350" y="47" width="12" height="9" fill="#c88a1e" fill-opacity="0" stroke="#c88a1e" stroke-width="2"/><text x="368" y="56">v2.1.3 · 86.7 h (Dec 3–6)</text>
+<line x1="50" x2="690" y1="300.0" y2="300.0" stroke="#8b949e" stroke-opacity=".25"/><text x="44" y="304.0" text-anchor="end">0%</text>
+<line x1="50" x2="690" y1="223.3" y2="223.3" stroke="#8b949e" stroke-opacity=".25"/><text x="44" y="227.3" text-anchor="end">5%</text>
+<line x1="50" x2="690" y1="146.7" y2="146.7" stroke="#8b949e" stroke-opacity=".25"/><text x="44" y="150.7" text-anchor="end">10%</text>
+<line x1="50" x2="690" y1="70.0" y2="70.0" stroke="#8b949e" stroke-opacity=".25"/><text x="44" y="74.0" text-anchor="end">15%</text>
+<rect x="50.5" y="299.8" width="20.3" height="0.2" fill="#4a7fd4" fill-opacity=".55"/>
+<rect x="93.2" y="299.8" width="20.3" height="0.2" fill="#4a7fd4" fill-opacity=".55"/>
+<rect x="114.5" y="298.8" width="20.3" height="1.2" fill="#4a7fd4" fill-opacity=".55"/>
+<rect x="135.8" y="294.0" width="20.3" height="6.0" fill="#4a7fd4" fill-opacity=".55"/>
+<rect x="157.2" y="284.7" width="20.3" height="15.3" fill="#4a7fd4" fill-opacity=".55"/>
+<rect x="178.5" y="272.4" width="20.3" height="27.6" fill="#4a7fd4" fill-opacity=".55"/>
+<rect x="199.8" y="258.5" width="20.3" height="41.5" fill="#4a7fd4" fill-opacity=".55"/>
+<rect x="221.2" y="246.3" width="20.3" height="53.7" fill="#4a7fd4" fill-opacity=".55"/>
+<rect x="242.5" y="237.6" width="20.3" height="62.4" fill="#4a7fd4" fill-opacity=".55"/>
+<rect x="263.8" y="232.8" width="20.3" height="67.2" fill="#4a7fd4" fill-opacity=".55"/>
+<rect x="285.2" y="228.7" width="20.3" height="71.3" fill="#4a7fd4" fill-opacity=".55"/>
+<rect x="306.5" y="229.3" width="20.3" height="70.7" fill="#4a7fd4" fill-opacity=".55"/>
+<rect x="327.8" y="239.0" width="20.3" height="61.0" fill="#4a7fd4" fill-opacity=".55"/>
+<rect x="349.2" y="233.2" width="20.3" height="66.8" fill="#4a7fd4" fill-opacity=".55"/>
+<rect x="370.5" y="216.3" width="20.3" height="83.7" fill="#4a7fd4" fill-opacity=".55"/>
+<rect x="391.8" y="204.8" width="20.3" height="95.2" fill="#4a7fd4" fill-opacity=".55"/>
+<rect x="413.2" y="186.4" width="20.3" height="113.6" fill="#4a7fd4" fill-opacity=".55"/>
+<rect x="434.5" y="178.6" width="20.3" height="121.4" fill="#4a7fd4" fill-opacity=".55"/>
+<rect x="455.8" y="177.2" width="20.3" height="122.8" fill="#4a7fd4" fill-opacity=".55"/>
+<rect x="477.2" y="172.6" width="20.3" height="127.4" fill="#4a7fd4" fill-opacity=".55"/>
+<rect x="498.5" y="177.2" width="20.3" height="122.8" fill="#4a7fd4" fill-opacity=".55"/>
+<rect x="519.8" y="206.8" width="20.3" height="93.2" fill="#4a7fd4" fill-opacity=".55"/>
+<rect x="541.2" y="238.3" width="20.3" height="61.7" fill="#4a7fd4" fill-opacity=".55"/>
+<rect x="562.5" y="272.6" width="20.3" height="27.4" fill="#4a7fd4" fill-opacity=".55"/>
+<rect x="583.8" y="286.7" width="20.3" height="13.3" fill="#4a7fd4" fill-opacity=".55"/>
+<rect x="605.2" y="295.6" width="20.3" height="4.4" fill="#4a7fd4" fill-opacity=".55"/>
+<rect x="626.5" y="299.0" width="20.3" height="1.0" fill="#4a7fd4" fill-opacity=".55"/>
+<rect x="669.2" y="299.8" width="20.3" height="0.2" fill="#4a7fd4" fill-opacity=".55"/>
+<polyline points="50.0,300 50.0,300.0 71.3,300.0 71.3,300.0 92.7,300.0 92.7,299.9 114.0,299.9 114.0,299.9 135.3,299.9 135.3,299.3 156.7,299.3 156.7,297.2 178.0,297.2 178.0,290.3 199.3,290.3 199.3,285.2 220.7,285.2 220.7,265.0 242.0,265.0 242.0,250.3 263.3,250.3 263.3,230.7 284.7,230.7 284.7,195.8 306.0,195.8 306.0,173.6 327.3,173.6 327.3,115.5 348.7,115.5 348.7,116.3 370.0,116.3 370.0,109.3 391.3,109.3 391.3,143.0 412.7,143.0 412.7,166.4 434.0,166.4 434.0,211.0 455.3,211.0 455.3,231.6 476.7,231.6 476.7,249.9 498.0,249.9 498.0,268.4 519.3,268.4 519.3,282.2 540.7,282.2 540.7,290.5 562.0,290.5 562.0,296.7 583.3,296.7 583.3,299.0 604.7,299.0 604.7,299.8 626.0,299.8 626.0,300.0 647.3,300.0 647.3,300.0 668.7,300.0 668.7,300.0 690.0,300.0 690.0,300" fill="none" stroke="#c88a1e" stroke-width="2"/>
+<line x1="50" x2="690" y1="300" y2="300" stroke="#8b949e"/>
+<text x="50.0" y="316" text-anchor="middle">9.5</text>
+<text x="156.7" y="316" text-anchor="middle">10.0</text>
+<text x="263.3" y="316" text-anchor="middle">10.5</text>
+<text x="370.0" y="316" text-anchor="middle">11.0</text>
+<text x="476.7" y="316" text-anchor="middle">11.5</text>
+<text x="583.3" y="316" text-anchor="middle">12.0</text>
+<text x="690.0" y="316" text-anchor="middle">12.5</text>
+<text x="370.0" y="334" text-anchor="middle">efficiency (J/TH)</text>
+</svg>

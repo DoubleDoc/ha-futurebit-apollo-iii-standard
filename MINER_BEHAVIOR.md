@@ -40,6 +40,9 @@ More steady-state readings (same windows):
 - **Time to Holding** was 26–36 minutes. Super ECO, Eco and Balanced took 6–11 minutes longer than on v2.1.3, Turbo 7 minutes less. In the slower runs the board voltage came within 0.03 V of its final value after 10–15 minutes, then kept making small corrections (up to 0.08 V from the final value) for another 9–11 minutes; each one restarts Holding's 10-minute count (see [Tuner behavior](#tuner-behavior)).
 - No voltage step occurred in any v2.1.4 window, and `Tuning state` read Holding throughout.
 - **Peaks** are the highest readings from the start to the end of the window. Super ECO's second start came straight after Turbo with the chips still warm, so its peaks (63 °C, 118 W) are not a cold start; the first (61 °C, 124 W) followed a full reboot.
+- **Long Super ECO run.** Over 31.7 hours after Holding (Dec 7–8, measured as in Variability below), hashrate held at 8.11 TH/s (30-minute means within ±0.2 %) while power and efficiency shifted between two levels for minutes to hours at a time (about 86.7 W / 10.60 J/TH and 92.7 W / 11.46 J/TH; 30-minute means 84.3–94.8 W), and the tuner raised the board voltage four times in 5 mV steps (5.22 to 5.24 V). The 86.7 hours of Super ECO on v2.1.3 just before the update stayed at one level (30-minute means 87.4–89.9 W), so v2.1.3 has shown both patterns and the two levels are not established as a change in this release.
+
+![Share of time at each Super ECO efficiency after Holding: v2.1.4 beta over 31.7 hours (Dec 7–8) against v2.1.3 over 86.7 hours (Dec 3–6)](docs/super-eco-efficiency.svg)
 
 ### Web OS v2.1.3 (2026-11-27/28)
 
