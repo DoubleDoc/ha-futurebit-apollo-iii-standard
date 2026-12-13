@@ -1,6 +1,6 @@
 # Apollo III Standard: measured performance and behavior
 
-How one FutureBit Apollo III Standard actually behaves, measured through this integration: power modes, the tuner, start-up, and pool failover. These are observations of one unit, not FutureBit specifications; FutureBit's own figures, and how this unit compares, are in the first section. This integration is unofficial and not endorsed by FutureBit (see the [README](README.md)).
+How one FutureBit Apollo III Standard actually behaves, measured through this integration: power modes, the tuner, start-up, and pool failover.
 
 ## Software and hardware measured
 
