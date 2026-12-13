@@ -22,7 +22,7 @@ How one FutureBit Apollo III Standard actually behaves, measured through this in
 | Balanced | 15 TH/s | 15.34 TH/s | 230.9 W | 65.0 °C |
 | Turbo | 18 TH/s | 18.40 TH/s | 309.5 W | 69.0 °C |
 
-What the guide says about these numbers:
+What the Futurebit Guide says about these numbers:
 
 - **Power is board-level, not wall power.** The dashboard's Power usage is the hashboard's power; the power supply, controller and fan add to it, so a plug-in meter reads higher. This integration reports the same hashboard power.
 - **The power figures are approximate (±10 %)** and vary with room temperature, airflow and the individual unit.
