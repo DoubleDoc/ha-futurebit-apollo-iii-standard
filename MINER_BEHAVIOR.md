@@ -80,9 +80,9 @@ Super ECO only. **Limited testing.**
 | Dec 11–12 | v2.1.4 | Restart, same mode | 19.0 | 88.7–90.1 W | 130.0–130.7 W | steady |
 | Dec 12 | v2.1.4 | Mode change | 5.5+ | 84.1–91.9 W | 129.1–129.6 W | switching |
 
-![Share of time at each Super ECO efficiency after Holding: v2.1.4 beta over 31.7 hours (Dec 7–8, switching) against v2.1.3 over 86.7 hours (Dec 3–6, steady)](docs/super-eco-efficiency.svg)
+![Share of time at each Super ECO efficiency after Holding, v2.1.4 beta: all steady runs (78.6 hours, Dec 8–12) against all switching runs (50.3 hours, Dec 7–12)](docs/super-eco-efficiency.svg)
 
-The histogram compares one switching run (v2.1.4 beta, Dec 7–8) with one steady run (v2.1.3, Dec 3–6).
+The histogram pools all v2.1.4 steady runs (78.6 hours) and all v2.1.4 switching runs (50.3 hours).
 
 ## Pool failover and recovery
 
