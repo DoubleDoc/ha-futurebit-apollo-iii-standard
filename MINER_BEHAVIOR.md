@@ -29,7 +29,7 @@ What the Futurebit Guide says about these numbers:
 - **The tuner is sensitive to its surroundings.** 
 - **Judge by the 1 hour average after tuning has finished**
 
-The differences between Web OS versions measured below (about 2 % or less) are small next to the variation FutureBit describes with room, airflow and unit, so they describe this unit rather than every Apollo III.
+The differences between Web OS versions measured below (about 2 % or less) are small next to the variation FutureBit describes with room, airflow and unit.
 
 ### Wall power
 
