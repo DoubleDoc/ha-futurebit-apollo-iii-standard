@@ -4,13 +4,9 @@ All notable changes to the FutureBit Apollo III Standard integration. Newest fir
 
 ## Unreleased
 - Documentation only; the integration's behavior is unchanged.
-- Tested on FutureBit's Web OS v2.1.4 beta (integration v1.1.1, Home Assistant 2026.11): every sensor reports, and power-mode changes and restarts work. Pool failover was tested on v2.1.3 only. The README lists the beta as tested.
-- MINER_BEHAVIOR.md: all four power modes re-measured on the v2.1.4 beta, with 60-minute windows after the tuner settles and the v2.1.3 values alongside. Hashrate is 0.2–1.0 % higher; Balanced and Turbo settle 85–95 mV lower with about 2 % less power; Super ECO and Eco are within v2.1.3's drift. Turbo's warm-up fan stops at 80 % instead of 100 %, and the tuner took 26–36 minutes to settle (v2.1.3: 23–34).
-- MINER_BEHAVIOR.md: Super ECO efficiency histogram of all v2.1.4 steady runs (78.6 hours) against all switching runs (50.3 hours).
-- README: the tested unit is described. It is a launch Standard that FutureBit fitted with the Full Node's controller (8-core, 8 GB) and no Node SSD, so its system identifies it as `Apollo 3` and it runs the Full Node's software load. Models are named as in FutureBit's product guide: Standard (FBA40010) and Full Node (FBA40012, formerly called the Full Package here). A note explains that power is hashboard power, not wall power, as FutureBit defines it.
-- MINER_BEHAVIOR.md: reorganised around the main findings: performance by power mode (v2.1.4 beta against v2.1.3, with timing), wall power and real efficiency, hashboard power reading variation, pool failover, and methodology and caveats.
-- MINER_BEHAVIOR.md: wall power from a smart plug in Super ECO: 130.57 ± 0.27 W against 89.75 ± 0.34 W hashboard, 16.08 against 11.05 J/TH.
-- MINER_BEHAVIOR.md: hashboard power reading variation (limited testing). After a mode change the reported hashboard power can switch between two levels 6–7 W apart while the wall stays flat; a power cycle cleared it.
+- Tested on the Web OS v2.1.4 beta (integration v1.1.1, Home Assistant 2026.11).
+- MINER_BEHAVIOR.md rewritten around the main findings: power modes on the v2.1.4 beta against v2.1.3, with timing; Super ECO from steady runs only; wall power and real efficiency (Super ECO: 130.57 W at the wall against 89.75 W hashboard, 16.08 against 11.05 J/TH); hashboard power reading variation (limited testing); pool failover; methodology and caveats. ± is one standard deviation of 5-minute means.
+- README: the tested unit is described (a launch Standard with the Full Node's controller). Models are named as in FutureBit's product guide: Standard (FBA40010) and Full Node (FBA40012, formerly "Full Package" here). Power is hashboard power, not wall power.
 
 ## 1.1.1
 - `Miner error count` now counts a pool failover (`Switched to backup pool`, category `pool`). The miner's own reconnection counter does not count a failover, so a forced failover test on 2026-11-29 went uncounted. The return to the primary is not counted. `Backup pool active` is unchanged.

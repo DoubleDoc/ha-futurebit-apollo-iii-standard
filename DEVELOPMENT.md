@@ -18,7 +18,7 @@ Notes for working on the integration. For using it, see [README.md](README.md).
 ## How it works
 
 ### Data sources
-The miner runs FutureBit's Apollo Web OS (tested with v2.1.3), whose backend is ([apolloapi-v2](https://github.com/jstefanop/apolloapi-v2), `staging` branch for Apollo III; the UI is [apolloui-v2](https://github.com/jstefanop/apolloui-v2)). The integration talks to its GraphQL API at `http://<host>:5000/api/graphql`.
+The miner runs FutureBit's Apollo Web OS (tested with v2.1.3 and the v2.1.4 beta), whose backend is ([apolloapi-v2](https://github.com/jstefanop/apolloapi-v2), `staging` branch for Apollo III; the UI is [apolloui-v2](https://github.com/jstefanop/apolloui-v2)). The integration talks to its GraphQL API at `http://<host>:5000/api/graphql`.
 
 | Coordinator | Interval | Query | Auth |
 |---|---|---|---|
@@ -31,19 +31,16 @@ Login is `Auth.login(password)`, which returns a JWT. A wrong password is a Grap
 
 ### Miner quirks the code depends on
 - **The MINER log is a screen snapshot,** not a file: `screen -X hardcopy` of the miner's terminal, about 25 lines, hard-wrapped at 80 columns. `logparse.py` joins wrapped lines. It scrolls in seconds, so the fault monitor uses the stats, not the log, as its main signal.
-- **DVFS log lines** (every ~3 s) are the only source of the active hashrate target, board voltage setpoint, fan PWM and tuner phase. The phase label stays at `TUNE_STEPPING_UP` in every preset, so `Tuning state` reports observed changes instead (Adjusting / Holding); the raw label is its `tuner_phase` attribute. See [Tuner behavior](MINER_BEHAVIOR.md#tuner-behavior).
-- **Holding is not the end of tuning.** `Tuning state` reads Holding once the board voltage setpoint and chip clock (`osc`) have not changed for 10 minutes; the tuner still trims the voltage in 5 mV steps hours later, and each step shows Adjusting again for 10 minutes. `Tuning state` ignores fan PWM, which has its own controller. Measurements: [Tuner behavior](MINER_BEHAVIOR.md#tuner-behavior).
-- **Pool failover (Web OS v2.1.3):** `configurator.js` passes the first two enabled pools by `index` as `-host/-port` and `-host2/-port2`. The miner fails over when the primary stops answering and does not return by itself; its pool stats are kept per pool, and its `reconnections` counter does not count a failover. `Backup pool active` compares the stats `pool.host`/`port` with `Pool.list`, and the fault monitor counts a change of the active pool away from the primary. Timing and details: [Pool failover](MINER_BEHAVIOR.md#pool-failover).
+- **DVFS log lines** (every ~3 s) are the only source of the active hashrate target, board voltage setpoint, fan PWM and tuner phase. The phase label stays at `TUNE_STEPPING_UP` in every preset, so `Tuning state` reports observed changes instead (Adjusting / Holding); the raw label is its `tuner_phase` attribute.
+- **Holding is not the end of tuning.** `Tuning state` reads Holding once the board voltage setpoint and chip clock (`osc`) have not changed for 10 minutes; the tuner still trims the voltage in 5 mV steps hours later, and each step shows Adjusting again for 10 minutes. `Tuning state` ignores fan PWM, which has its own controller.
+- **Pool failover (Web OS v2.1.3):** `configurator.js` passes the first two enabled pools by `index` as `-host/-port` and `-host2/-port2`. The miner fails over when the primary stops answering and does not return by itself; its pool stats are kept per pool, and its `reconnections` counter does not count a failover. `Backup pool active` compares the stats `pool.host`/`port` with `Pool.list`, and the fault monitor counts a change of the active pool away from the primary. Timing: [Pool failover and recovery](MINER_BEHAVIOR.md#pool-failover-and-recovery).
 - **Slot-level `errors` / `errorRate` are always 0** on the Apollo III. Chip errors are in `master.intervals.int_*`.
 - **Hashrate fields:** the `Hashrate` sensor reads `slots.int_0.ghs`; the fault monitor and the debug log use `master.intervals.int_30.bySol` (falling back to `ghs`). The two carry the same value. The 1 h average is `int_3600.bySol`. In `master.intervals`, `int_0` covers the whole miner run.
 - **Settings apply only at miner start.** `Settings.update` rewrites the config file; the miner reads it once. `configurator.js` uses `minerHashrate` only in `custom` mode, spells Super ECO `supereco` on the command line, treats 0 or null fan values as unset, and lets a fixed PWM override the temperature target. `restart_needed.py` mirrors that logic.
 - **No RTC on the controller:** after a reboot, NTP jumps the clock forward and `master.upTime` includes the jump.
 - **Stats staleness:** `stats.date` updates about every 10 s; the dashboard treats more than 1 minute as inactive.
-- **Chip frequency:** `master.osc` is the chip clock in MHz, fixed per power mode (see [Measured power modes](MINER_BEHAVIOR.md#measured-power-modes)); `int_30.chipSpeed` / `osc` stays about 930–945 hashes per clock. FutureBit's code calls the same value `frequency` and shows it in MHz on the older Apollos.
+- **Chip frequency:** `master.osc` is the chip clock in MHz, fixed per power mode (409, 614, 767 and 921 MHz from Super ECO to Turbo); `int_30.chipSpeed` / `osc` stays about 936–952 hashes per clock. FutureBit's code calls the same value `frequency` and shows it in MHz on the older Apollos.
 - **Hostname** is `futurebit-apollo-3` on every unit, so entries are keyed by the controller MAC (`Mcu.stats.network[eth0].mac`).
-
-### Measured power modes
-Moved to [MINER_BEHAVIOR.md](MINER_BEHAVIOR.md#measured-power-modes), together with the measured tuner, start-up and pool failover behavior and the Web OS version they were measured on.
 
 ### Modules
 | File | Role |
@@ -62,7 +59,7 @@ Moved to [MINER_BEHAVIOR.md](MINER_BEHAVIOR.md#measured-power-modes), together w
 
 ## Local development
 
-Installs normally come from HACS (GitHub releases). For testing a change before releasing it, `deploy.sh` copies `custom_components/apollo_iii` into a Home Assistant config folder, backing up the existing copy first. It does not restart Home Assistant; Python changes load only after a restart.
+Installs normally come from the Marketplace or HACS (GitHub releases). For testing a change before releasing it, `deploy.sh` copies `custom_components/apollo_iii` into a Home Assistant config folder, backing up the existing copy first. It does not restart Home Assistant; Python changes load only after a restart.
 
 ```sh
 ./deploy.sh                                            # defaults below
@@ -76,7 +73,7 @@ HA_CONFIG=/path/to/config BACKUP_DIR=/path/to/backups ./deploy.sh
 
 Then check the configuration and restart Home Assistant (`ha core check` and `ha core restart` on Home Assistant OS).
 
-On an install managed by HACS, a deployed test build replaces the HACS-installed files until the next HACS update; after releasing, update through HACS so it tracks the released version again.
+A deployed test build replaces the Marketplace- or HACS-installed files until the next update; after releasing, update there so it tracks the released version again.
 
 ### Entity names and translations
 Entities have no hardcoded names: each sets a translation key (its unique-ID key, lowercased) and the name lives in `translations/en.json` under `entity.<platform>.<key>.name`. Select options and the tuning state are translated state keys. Add new entities to both translation files and, if they need an icon, to `icons.json`.
@@ -99,4 +96,4 @@ CI runs the tests, hassfest and the HACS validator on every push and pull reques
 
 1. Update `version` in `custom_components/apollo_iii/manifest.json` and add an entry to `CHANGELOG.md`.
 2. Make sure CI is green.
-3. Tag and publish a GitHub release named `vX.Y.Z` with the changelog entry as notes. HACS installs from releases.
+3. Tag and publish a GitHub release named `vX.Y.Z` with the changelog entry as notes. The Marketplace and HACS install from releases.

@@ -5,9 +5,9 @@ A Home Assistant custom integration for the **FutureBit Apollo III Standard**, t
 > [!IMPORTANT]
 > **This is an unofficial, community-made integration.** It is not made, endorsed, sponsored or supported by FutureBit, and is not affiliated with FutureBit in any way. FutureBit and Apollo are names of FutureBit and its products, used here only to say which hardware this integration works with. Please don't contact FutureBit about this integration; [open an issue](https://github.com/DoubleDoc/ha-futurebit-apollo-iii-standard/issues) here instead. The integration's icon is an original design, not FutureBit's logo.
 
-> Tested on one Apollo III Standard (a launch unit with the Full Node's controller; see [Tested unit](#tested-unit)) running **Web OS v2.1.3** (FutureBit's Apollo software), with Home Assistant 2026.10, and on the **Web OS v2.1.4 beta** with Home Assistant 2026.11 (integration v1.1.1: every sensor reporting, power-mode changes and restarts working; pool failover was tested on v2.1.3 only). Other Web OS versions may report data differently; if something looks wrong, please open an issue and include your Web OS version.
+> Tested on one Apollo III Standard ([Tested unit](#tested-unit)) with **Web OS v2.1.3** (Home Assistant 2026.10) and the **Web OS v2.1.4 beta** (Home Assistant 2026.11). Pool failover was tested on v2.1.3 only. If something looks wrong, open an issue with your Web OS version.
 
-**How the miner actually behaves:** measured power, efficiency and temperatures for each power mode, tuner timing, start-up, and pool failover timing are in [MINER_BEHAVIOR.md](MINER_BEHAVIOR.md) (measured on Web OS v2.1.3; power modes also on the v2.1.4 beta).
+**Measured behavior** (power modes, timing, wall power, pool failover): [MINER_BEHAVIOR.md](MINER_BEHAVIOR.md).
 
 ## Features
 
@@ -28,12 +28,12 @@ A Home Assistant custom integration for the **FutureBit Apollo III Standard**, t
 | Model | Support |
 |---|---|
 | **Apollo III Standard** (FBA40010, miner only) | Full support. This is the model the integration is built and tested on (see [Tested unit](#tested-unit)). |
-| **Apollo III Full Node** (FBA40012, miner plus Bitcoin node) | Partial: the miner side only. The Full Node runs the same Apollo Web OS and miner API, so mining data, health monitoring and the miner controls apply. The Bitcoin node, its sync and peers, the built-in Solo Pool and the other node software are not shown or controlled. Not yet tested on a Full Node running its node; reports are welcome. |
-| **Apollo I / Apollo II** (USB miners) | Not supported. They use different miner software and settings (voltage and frequency instead of a hashrate target and fan modes). |
+| **Apollo III Full Node** (FBA40012, miner plus Bitcoin node) | Partial: the miner side only (same Web OS and miner API). The Bitcoin node, Solo Pool and other node software are not covered. Not tested on a Full Node running its node. |
+| **Apollo I / Apollo II** (USB miners) | Not supported: different miner software. |
 
 ### Tested unit
 
-All testing uses one Apollo III Standard bought at launch. As a launch bonus, FutureBit fitted it with the Full Node's controller (8-core ARM, 8 GB memory) instead of the Standard's (4-core, 1 GB), with no Node SSD. Because of that controller, its system identifies the unit as `Apollo 3`, not `Apollo 3 Standard`, so it runs the Full Node's software load: for example, the Standard-only miner start-up option added in Web OS v2.1.4 is not used on it. The hashboard, fan and power supply are the same in both models, according to FutureBit's product guide. A Standard with the regular 4-core controller has not been tested; it uses the same miner API, but reports are welcome.
+One Apollo III Standard from launch, with the Full Node's controller (8-core ARM, 8 GB) and no Node SSD. It identifies as `Apollo 3`, so it runs the Full Node's software load (Web OS v2.1.4's Standard-only start-up option is not used). A Standard with its regular controller has not been tested.
 
 ## Installation
 
@@ -106,7 +106,7 @@ Use this only to test a version before it is released.
 
 **Diagnostic:** Tuning state (Adjusting / Holding), chip errors since miner start, maximum temperature, active hashboards, SPI errors, solutions, pool host, sent shares, miner uptime, controller boot time, operating system, CPU threads, load average, memory and disk usage.
 
-> **Power is hashboard power, as in the Apollo dashboard.** FutureBit's product guide defines the dashboard's Power usage as the hashboard's power, not the whole unit at the wall: the power supply, controller and fan add to it, so a plug-in power meter reads higher. Its power figures for each mode (about 90, 150, 230 and 340 W from Super ECO to Turbo) are board-level and approximate (±10 %), and vary with room temperature, airflow and the individual unit. `Mining efficiency` is the dashboard's Watts per TH/s (W/TH, the same number as J/TH). FutureBit advises judging the miner by its 1 hour average once tuning has finished. On the tested unit in Super ECO, the wall reading is about 45 % above the hashboard power (130.6 W against 89.8 W, steady runs), and after a mode change the reported hashboard power can switch between two levels about 6–7 W apart while wall power stays the same ([Hashboard power reading variation](MINER_BEHAVIOR.md#hashboard-power-reading-variation); limited testing). FutureBit's targets and this unit's results: [Performance by power mode](MINER_BEHAVIOR.md#performance-by-power-mode).
+> **Power is hashboard power, as in the Apollo dashboard,** not the whole unit at the wall. `Mining efficiency` is the dashboard's W/TH (the same number as J/TH). On the tested unit in Super ECO, the wall reads 40.8 W more ([Wall power and real efficiency](MINER_BEHAVIOR.md#wall-power-and-real-efficiency)), and after a mode change the reported hashboard power can switch between two levels ([Hashboard power reading variation](MINER_BEHAVIOR.md#hashboard-power-reading-variation)).
 
 Counters (shares, solutions, errors) and other numbers have a state class, so they graph and keep long-term statistics. `Miner uptime` is a duration shown in days and hours (new installs; on an existing install, choose **d** as its unit in the entity's settings). `Controller boot time` and `Miner last error time` are timestamps.
 
@@ -126,13 +126,12 @@ Counters (shares, solutions, errors) and other numbers have a state class, so th
 | Miner switched from the primary pool to another pool (failover) | immediately |
 | Miner restarted without anyone asking | immediately |
 
-`Backup pool active` turns on while the miner mines on its backup pool (the second pool in the Apollo dashboard's pool settings). The miner switches to the backup when the primary pool stops answering (within about a minute if the pool is stopped, about 4 minutes if its traffic is silently dropped, in tests on Web OS v2.1.3), but it does not switch back by itself when the primary recovers. A miner restart starts it on the primary again; so does the backup becoming unreachable, in about 4–5 minutes without a restart, which can be automated with a temporary firewall rule. Its attributes show the active, primary and backup pools. The switch to the backup also counts in `Miner error count`; the return does not. Details: [Pool failover and recovery](MINER_BEHAVIOR.md#pool-failover-and-recovery).
+`Backup pool active` is on while the miner uses its backup pool (the second pool in the Apollo dashboard). The miner fails over when the primary stops answering but never switches back by itself; a miner restart, or blocking the backup, returns it to the primary. Its attributes show the active, primary and backup pools. The failover counts in `Miner error count`; the return does not. Details: [Pool failover and recovery](MINER_BEHAVIOR.md#pool-failover-and-recovery).
 
 Error messages that appear in the miner's log are also counted. A `no ASIC is detected for brd N` message (the hashboard's chips were not found at start) counts as a serious fault with category `asic`, once per miner start. Because the log is only a short snapshot that scrolls quickly, the same failure is also caught by the stats checks: an unpowered hashboard, or no hashrate after 5 minutes. A deliberately stopped miner, and restarts within 15 minutes of a start, stop, restart or setting change, are not faults.
 
 ## Known limitations
 
-- **Preset hashrate targets** (Super ECO 8, ECO 12, Balanced 15, Turbo 18 TH/s) are published in FutureBit's product guide. `Hashrate target` shows the target the miner itself reports while running; the values measured on one miner are in [Performance by power mode](MINER_BEHAVIOR.md#performance-by-power-mode).
 - **Miner uptime can read too long.** The controller has no real-time clock, so after a reboot its clock jumps forward when it syncs, and the miner's uptime includes that jump. The Apollo dashboard shows the same value.
 - **Apollo III Full Node:** only the miner is covered; the Bitcoin node and pool software are not. **Apollo I/II:** not supported. See [Supported models](#supported-models).
 - **Pool configuration** (URL, worker, password) can't be viewed or changed here and isn't tracked by `Restart needed`. `Pool host` shows only the pool currently in use.
@@ -161,6 +160,6 @@ This integration was built with **Claude**, Anthropic's AI model, working in Cla
 ## More
 
 - [CHANGELOG.md](CHANGELOG.md): version history.
-- [MINER_BEHAVIOR.md](MINER_BEHAVIOR.md): measured power modes and miner behavior, with the Web OS version measured.
+- [MINER_BEHAVIOR.md](MINER_BEHAVIOR.md): measured performance, wall power and pool failover.
 - [DEVELOPMENT.md](DEVELOPMENT.md): how the integration works, and how to develop and test it.
 - License: [MIT](LICENSE).
