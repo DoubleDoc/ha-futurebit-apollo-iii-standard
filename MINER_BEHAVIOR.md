@@ -11,7 +11,7 @@ How one FutureBit Apollo III Standard actually behaves, measured through this in
 | Hardware | One Apollo III Standard from launch, which has the Full Node's controller (8-core ARM, 8 GB) and no Node SSD (see the README's [Tested unit](README.md#tested-unit)); one hashboard with 21 chips[^controller] |
 | Wall power | A TP-Link KP125M smart plug[^plug] since 2026-12-08, in Super ECO so far. It measures the whole unit: hashboard, power-supply losses, controller and fan |
 
-**Results can change with a new Web OS or miner release.** The tuner, power modes and pool handling are all in FutureBit's software, so a future release may give different numbers or behavior. Each section below says when it was measured.
+**Results can change with a new Web OS or miner release.**  Each section below says when it was measured.
 
 ## Power modes: targets and results
 
