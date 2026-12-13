@@ -35,7 +35,7 @@ The differences between Web OS versions measured below (about 2 % or less) are s
 
 | Mode | Hashboard power | Wall power | Difference | Hashrate | Efficiency, hashboard | Efficiency, wall |
 |---|---|---|---|---|---|---|
-| Super ECO | 89.75 ± 0.34 W | 130.57 ± 0.27 W | +40.8 W (+45 %) | 8.12 TH/s | 11.05 ± 0.04 J/TH | 16.08 ± 0.04 J/TH |
+| Super ECO | 89.75 ± 0.34 W | 130.57 ± 0.27 W | +40.8 W | 8.12 TH/s | 11.05 ± 0.04 J/TH | 16.08 ± 0.04 J/TH |
 | Eco, Balanced, Turbo | | not measured (before the plug was fitted) | | | | |
 
 Super ECO on the v2.1.4 beta, from the three steady runs only (78.6 hours after Holding, Dec 8–12, room 64.6–68.7 °F; see [Power reading variation](#power-reading-variation)): time-weighted means, with ± one standard deviation of the 155 back-to-back 30-minute means (hashboard 88.7–90.7 W, wall 130.0–131.2 W). Hashboard efficiency is the miner's own figure (hashboard power over its 30-second hashrate); wall efficiency is wall power over the same hashrate. Single 15-second readings, as the dashboard and Home Assistant show them, scatter more: hashboard ± 2.52 W and 0.31 J/TH, wall ± 1.05 W and 0.14 J/TH, so the live hashboard number looks about 2.4 times as jumpy as the wall's. The power-mode tables below give ± for 15-second readings, so compare them with these. The three runs agree with each other: wall 130.3–130.9 W, hashboard 89.5–90.0 W.
