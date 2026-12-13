@@ -24,7 +24,7 @@ How one FutureBit Apollo III Standard actually behaves, measured through this in
 
 What the Futurebit Guide says about these numbers:
 
-- **Power is board-level, not wall power.** The dashboard's Power usage is the hashboard's power; the power supply, controller and fan add to it, so a plug-in meter reads higher. This integration reports the same hashboard power.
+- **Power is board-level, not wall power.** The dashboard's Power usage is the hashboard's power; the power supply, controller and fan add to it, so a plug-in meter reads higher. 
 - **The power figures are approximate (±10 %)** and vary with room temperature, airflow and the individual unit.
 - **The tuner is sensitive to its surroundings.** The guide says the miner tunes its own voltage to reach the mode's hashrate target, over a range from roughly 50–60 W to about 400 W, and that a warmer room, a blocked intake or a different fan setting can change its efficiency, heat and stability.
 - **Judge by the 1 hour average after tuning has finished**, and change one thing at a time. Watts per TH/s (W/TH) is the same number as J/TH here.
