@@ -15,8 +15,6 @@ How one FutureBit Apollo III Standard actually behaves, measured through this in
 
 ## Power modes: targets and results
 
-Target hashrates from FutureBit's *Apollo III Product Guide*, Revision C (October 2026), for Apollo OS 2.1 (2.1.3 or later), with this unit's v2.1.4 beta results (below) alongside.
-
 | Mode | FutureBit: target hashrate | This unit: hashrate | This unit: power | This unit: average chip temp |
 |---|---|---|---|---|
 | Super ECO | 8 TH/s | 8.12 TH/s | 89.4 W | 55.0 °C |
