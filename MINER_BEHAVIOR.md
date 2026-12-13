@@ -26,19 +26,10 @@ v2.1.4 beta (v2.1.3), after tuning settles. ± one standard deviation.
 
 | Mode | Hashrate | Power | Efficiency | Board voltage | Avg chip temp | Fan PWM |
 |---|---|---|---|---|---|---|
-| Super ECO | 8.12 ± 0.04 TH/s (8.04) | 89.4 ± 3.6 W (82.7)[^superecopower] | 11.01 ± 0.44 J/TH (10.28) | 5.22 V (5.18) | 55.0 °C (55.5) | 14 % (13) |
+| Super ECO[^superecopower] | 8.12 ± 0.04 TH/s (8.07) | 89.7 ± 2.5 W (88.7) | 11.05 ± 0.31 J/TH (11.00) | 5.23 V (5.21) | 54.9 °C (54.8) | 14 % (14) |
 | Eco | 12.27 ± 0.05 TH/s (12.21) | 161.2 ± 1.5 W (161.6) | 13.14 ± 0.13 J/TH (13.23) | 5.93 V (5.93) | 58.2 °C (59.0) | 28 % (24) |
 | Balanced | 15.34 ± 0.05 TH/s (15.30) | 230.9 ± 1.7 W (235.8) | 15.06 ± 0.12 J/TH (15.41) | 6.315 V (6.40) | 65.0 °C (64.0) | 42 % (41) |
 | Turbo | 18.40 ± 0.06 TH/s (18.36) | 309.5 ± 1.9 W (315.4) | 16.82 ± 0.11 J/TH (17.18) | 6.695 V (6.79) | 69.0 °C (68.0) | 80 % (84) |
-
-What the Futurebit Guide says about these numbers:
-
-- **Power is board-level, not wall power.** The dashboard's Power usage is the hashboard's power; the power supply, controller and fan add to it, so a plug-in meter reads higher.
-- **The power figures are approximate (±10 %)** and vary with room temperature, airflow and the individual unit.
-- **The tuner is sensitive to its surroundings.**
-- **Judge by the 1 hour average after tuning has finished**
-
-The differences between Web OS versions measured below (about 2 % or less) are small next to the variation FutureBit describes with room, airflow and unit.
 
 | Mode | Hashrate stable (v2.1.3) | Tuning settled | Peak power | Peak chip temp | Warm-up fan max |
 |---|---|---|---|---|---|
@@ -50,6 +41,13 @@ The differences between Web OS versions measured below (about 2 % or less) are s
 ![Hashrate and power in the first minutes after a miner restart, for each power mode (2026-11-16 runs)](docs/power-modes.svg)
 
 - **v2.1.4:** hashrate 0.2–1.0 % higher; Balanced and Turbo run 85–95 mV lower; Turbo's fan no longer hits 100 %.
+
+What the Futurebit Guide says about these numbers:
+
+- **Power is board-level, not wall power.** The dashboard's Power usage is the hashboard's power; the power supply, controller and fan add to it, so a plug-in meter reads higher.
+- **The power figures are approximate (±10 %)** and vary with room temperature, airflow and the individual unit.
+- **The tuner is sensitive to its surroundings.**
+- **Judge by the 1 hour average after tuning has finished**
 
 ## Wall power and real efficiency
 
@@ -84,6 +82,8 @@ Super ECO only. **Limited testing.**
 
 ![Share of time at each Super ECO efficiency after Holding: v2.1.4 beta over 31.7 hours (Dec 7–8, switching) against v2.1.3 over 86.7 hours (Dec 3–6, steady)](docs/super-eco-efficiency.svg)
 
+The histogram compares one switching run (v2.1.4 beta, Dec 7–8) with one steady run (v2.1.3, Dec 3–6).
+
 ## Pool failover and recovery
 
 Web OS v2.1.3.
@@ -103,4 +103,4 @@ Web OS v2.1.3.
 
 [^plug]: TP-Link does not specify its measurement accuracy ([KP125M specifications](https://www.kasasmart.com/us/products/smart-plugs/kasa-smart-plug-slim-energy-monitoring-kp125m)).
 
-[^superecopower]: 89.75 ± 0.34 W over 78.6 steady hours (30-minute means).
+[^superecopower]: Super ECO uses only steady runs: 78.6 hours on v2.1.4 (three runs, Dec 8–12) and 86.7 hours on v2.1.3 (Dec 3–6), not a single 60- or 30-minute window. See [Hashboard power reading variation](#hashboard-power-reading-variation).
