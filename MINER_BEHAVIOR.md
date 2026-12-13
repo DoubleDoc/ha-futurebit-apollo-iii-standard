@@ -22,14 +22,14 @@ How one FutureBit Apollo III Standard actually behaves, measured through this in
 
 ## Performance by power mode
 
-v2.1.4 beta (v2.1.3), after tuning settles. ± one standard deviation.
+v2.1.4 beta (v2.1.3), after tuning settles. ± one standard deviation of 5-minute means.
 
 | Mode | Hashrate | Power | Efficiency | Board voltage | Avg chip temp | Fan PWM |
 |---|---|---|---|---|---|---|
-| Super ECO[^superecopower] | 8.12 ± 0.04 TH/s (8.07) | 89.7 ± 2.5 W (88.7) | 11.05 ± 0.31 J/TH (11.00) | 5.23 V (5.21) | 54.9 °C (54.8) | 14 % (14) |
-| Eco | 12.27 ± 0.05 TH/s (12.21) | 161.2 ± 1.5 W (161.6) | 13.14 ± 0.13 J/TH (13.23) | 5.93 V (5.93) | 58.2 °C (59.0) | 28 % (24) |
-| Balanced | 15.34 ± 0.05 TH/s (15.30) | 230.9 ± 1.7 W (235.8) | 15.06 ± 0.12 J/TH (15.41) | 6.315 V (6.40) | 65.0 °C (64.0) | 42 % (41) |
-| Turbo | 18.40 ± 0.06 TH/s (18.36) | 309.5 ± 1.9 W (315.4) | 16.82 ± 0.11 J/TH (17.18) | 6.695 V (6.79) | 69.0 °C (68.0) | 80 % (84) |
+| Super ECO[^superecopower] | 8.12 ± 0.01 TH/s (8.07) | 89.7 ± 0.8 W (88.7) | 11.05 ± 0.10 J/TH (11.00) | 5.23 V (5.21) | 54.9 °C (54.8) | 14 % (14) |
+| Eco | 12.27 ± 0.01 TH/s (12.21) | 161.2 ± 0.3 W (161.6) | 13.14 ± 0.03 J/TH (13.23) | 5.93 V (5.93) | 58.2 °C (59.0) | 28 % (24) |
+| Balanced | 15.34 ± 0.02 TH/s (15.30) | 230.9 ± 0.6 W (235.8) | 15.06 ± 0.04 J/TH (15.41) | 6.315 V (6.40) | 65.0 °C (64.0) | 42 % (41) |
+| Turbo | 18.40 ± 0.02 TH/s (18.36) | 309.5 ± 0.6 W (315.4) | 16.82 ± 0.03 J/TH (17.18) | 6.695 V (6.79) | 69.0 °C (68.0) | 80 % (84) |
 
 | Mode | Hashrate stable (v2.1.3) | Tuning settled | Peak power | Peak chip temp | Warm-up fan max |
 |---|---|---|---|---|---|
@@ -51,11 +51,11 @@ What the Futurebit Guide says about these numbers:
 
 ## Wall power and real efficiency
 
-Super ECO, v2.1.4 beta, 78.6 hours. ± one standard deviation of 30-minute means.
+Super ECO, v2.1.4 beta, 78.6 hours. ± one standard deviation of 5-minute means.
 
 | Mode | Hashboard power | Wall power | Difference | Hashrate | Efficiency, hashboard | Efficiency, wall |
 |---|---|---|---|---|---|---|
-| Super ECO | 89.75 ± 0.34 W | 130.57 ± 0.27 W | +40.8 W | 8.12 TH/s | 11.05 ± 0.04 J/TH | 16.08 ± 0.04 J/TH |
+| Super ECO | 89.75 ± 0.83 W | 130.57 ± 0.74 W | +40.8 W | 8.12 TH/s | 11.05 ± 0.10 J/TH | 16.08 ± 0.09 J/TH |
 | Eco, Balanced, Turbo | | not measured (before the plug was fitted) | | | | |
 
 
