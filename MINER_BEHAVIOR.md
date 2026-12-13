@@ -60,7 +60,6 @@ Super ECO, v2.1.4 beta, 78.6 hours. ± one standard deviation of 30-minute means
 | Super ECO | 89.75 ± 0.34 W | 130.57 ± 0.27 W | +40.8 W | 8.12 TH/s | 11.05 ± 0.04 J/TH | 16.08 ± 0.04 J/TH |
 | Eco, Balanced, Turbo | | not measured (before the plug was fitted) | | | | |
 
-The difference is the power supply, controller and fan.
 
 ## Hashboard power reading variation
 
