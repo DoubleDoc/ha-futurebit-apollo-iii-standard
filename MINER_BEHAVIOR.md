@@ -18,7 +18,7 @@ How one FutureBit Apollo III Standard actually behaves, measured through this in
 - **v2.1.4 uses about 2 % less power in Balanced and Turbo.**
 - **The wall draws 40.8 W more than the hashboard in super-eco mode:** 16.08 J/TH, not 11.05.
 - **Hashboard power can switch between two levels after a mode change;** the wall doesn't.
-- **The miner never fails back to its primary pool.**
+- **The miner on the backup pool does not automatically return to the primary pool without a backup pool failure.**
 
 ## Performance by power mode
 
