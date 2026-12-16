@@ -22,7 +22,7 @@ How one FutureBit Apollo III Standard actually behaves, measured through this in
 
 ## Performance by power mode
 
-v2.1.4 beta (v2.1.3), after tuning settles. ± one standard deviation of 5-minute means.
+v2.1.4 beta, Dec 6–15, 2026 (v2.1.3, Nov 27 – Dec 6), after tuning settles. ± one standard deviation of 5-minute means.
 
 | Mode | Hashrate | Power | Efficiency | Board voltage | Avg chip temp | Fan PWM |
 |---|---|---|---|---|---|---|
@@ -31,7 +31,7 @@ v2.1.4 beta (v2.1.3), after tuning settles. ± one standard deviation of 5-minut
 | Balanced | 15.34 ± 0.02 TH/s (15.30) | 230.9 ± 0.6 W (235.8) | 15.06 ± 0.04 J/TH (15.41) | 6.315 V (6.40) | 65.0 °C (64.0) | 42 % (41) |
 | Turbo | 18.40 ± 0.02 TH/s (18.36) | 309.5 ± 0.6 W (315.4) | 16.82 ± 0.03 J/TH (17.18) | 6.695 V (6.79) | 69.0 °C (68.0) | 80 % (84) |
 
-| Mode | Hashrate stable (v2.1.3) | Tuning settled | Peak power | Peak chip temp | Warm-up fan max |
+| Mode | Hashrate stable (v2.1.3, Nov 16) | Tuning settled | Peak power | Peak chip temp | Warm-up fan max |
 |---|---|---|---|---|---|
 | Super ECO | 3.2 min | 34–46 min (25) | 117–124 W (103) | 60–63 °C (59) | 20 % (15) |
 | Eco | 3.7 min | 33 min (26) | 187 W (184) | 69 °C (69) | 36 % (32) |
@@ -51,7 +51,7 @@ What the Futurebit Guide says about these numbers:
 
 ## Wall power and real efficiency
 
-Super ECO, v2.1.4 beta, 147.1 hours. ± one standard deviation of 5-minute means.
+Super ECO, v2.1.4 beta, Dec 8–15, 2026, 147.1 hours. ± one standard deviation of 5-minute means.
 
 | Mode | Hashboard power | Wall power | Difference | Hashrate | Efficiency, hashboard | Efficiency, wall |
 |---|---|---|---|---|---|---|
@@ -61,7 +61,7 @@ Super ECO, v2.1.4 beta, 147.1 hours. ± one standard deviation of 5-minute means
 
 ## Hashboard power reading variation
 
-Super ECO only. **Limited testing.**
+Super ECO only, Nov 27 – Dec 15, 2026. **Limited testing.**
 
 - **Reported power switches between about 86 and 93 W for hours;** wall power, hashrate and voltage don't change.
 - **A mode change starts it; a power cycle clears it.**
@@ -87,7 +87,7 @@ The histogram pools the v2.1.4 steady runs measured at the wall (147.1 hours) an
 
 ## Pool failover and recovery
 
-Web OS v2.1.3.
+Web OS v2.1.3, Nov 29, 2026.
 
 - **Only the first two pools are used.**
 - **Fails over in about 1 minute** (pool down) **or 4.3 minutes** (traffic dropped).
@@ -106,4 +106,4 @@ Web OS v2.1.3.
 
 [^plug]: TP-Link does not specify its measurement accuracy ([KP125M specifications](https://www.kasasmart.com/us/products/smart-plugs/kasa-smart-plug-slim-energy-monitoring-kp125m)).
 
-[^superecopower]: Super ECO uses only steady runs: 147.1 hours on v2.1.4 (four runs, Dec 8–15) and 86.7 hours on v2.1.3 (Dec 3–6), not a single 60- or 30-minute window. See [Hashboard power reading variation](#hashboard-power-reading-variation).
+[^superecopower]: Super ECO uses only steady runs: 147.1 hours on v2.1.4 (four runs, Dec 8–15) and 89.7 hours on v2.1.3 (Dec 2–6), not a single 60- or 30-minute window. See [Hashboard power reading variation](#hashboard-power-reading-variation).
