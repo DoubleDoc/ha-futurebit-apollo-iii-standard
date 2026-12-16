@@ -106,7 +106,7 @@ Use this only to test a version before it is released.
 
 **Diagnostic:** Tuning state (Adjusting / Holding), chip errors since miner start, maximum temperature, active hashboards, SPI errors, solutions, pool host, sent shares, miner uptime, controller boot time, operating system, CPU threads, load average, memory and disk usage.
 
-> **Power is hashboard power, as in the Apollo dashboard,** not the whole unit at the wall. `Mining efficiency` is the dashboard's W/TH (the same number as J/TH). On the tested unit in Super ECO, the wall reads 40.8 W more ([Wall power and real efficiency](MINER_BEHAVIOR.md#wall-power-and-real-efficiency)), and after a mode change the reported hashboard power can switch between two levels ([Hashboard power reading variation](MINER_BEHAVIOR.md#hashboard-power-reading-variation)).
+> **Power is hashboard power, as in the Apollo dashboard,** not the whole unit at the wall. `Mining efficiency` is the dashboard's W/TH (the same number as J/TH). On the tested unit in Super ECO, the wall reads 40.7 W more ([Wall power and real efficiency](MINER_BEHAVIOR.md#wall-power-and-real-efficiency)), and after a mode change the reported hashboard power can switch between two levels ([Hashboard power reading variation](MINER_BEHAVIOR.md#hashboard-power-reading-variation)).
 
 Counters (shares, solutions, errors) and other numbers have a state class, so they graph and keep long-term statistics. `Miner uptime` is a duration shown in days and hours (new installs; on an existing install, choose **d** as its unit in the entity's settings). `Controller boot time` and `Miner last error time` are timestamps.
 

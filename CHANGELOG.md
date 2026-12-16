@@ -5,7 +5,7 @@ All notable changes to the FutureBit Apollo III Standard integration. Newest fir
 ## Unreleased
 - Documentation only; the integration's behavior is unchanged.
 - Tested on the Web OS v2.1.4 beta (integration v1.1.1, Home Assistant 2026.11).
-- MINER_BEHAVIOR.md rewritten around the main findings: power modes on the v2.1.4 beta against v2.1.3, with timing; Super ECO from steady runs only; wall power and real efficiency (Super ECO: 130.57 W at the wall against 89.75 W hashboard, 16.08 against 11.05 J/TH); hashboard power reading variation (limited testing); pool failover; methodology and caveats. ± is one standard deviation of 5-minute means.
+- MINER_BEHAVIOR.md rewritten around the main findings: power modes on the v2.1.4 beta against v2.1.3, with timing; Super ECO from steady runs only; wall power and real efficiency (Super ECO: 130.30 W at the wall against 89.56 W hashboard, 16.06 against 11.04 J/TH); hashboard power reading variation (limited testing); pool failover; methodology and caveats. ± is one standard deviation of 5-minute means.
 - README: the tested unit is described (a launch Standard with the Full Node's controller). Models are named as in FutureBit's product guide: Standard (FBA40010) and Full Node (FBA40012, formerly "Full Package" here). Power is hashboard power, not wall power.
 
 ## 1.1.1
