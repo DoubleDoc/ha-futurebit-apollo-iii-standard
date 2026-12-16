@@ -40,7 +40,7 @@ v2.1.4 beta (v2.1.3), after tuning settles. ± one standard deviation of 5-minut
 
 ![Hashrate and power in the first minutes after a miner restart, for each power mode (2026-11-16 runs)](docs/power-modes.svg)
 
-- **v2.1.4:** hashrate 0.2–1.0 % higher; Balanced and Turbo run 85–95 mV lower; Turbo's fan no longer hits 100 %.
+- **v2.1.4:** hashrate 0.2–0.6 % higher; Balanced and Turbo run 85–95 mV lower; Turbo's fan no longer hits 100 %.
 
 What the Futurebit Guide says about these numbers:
 
@@ -81,9 +81,9 @@ Super ECO only. **Limited testing.**
 | Dec 12–13 | v2.1.4 | Mode change | 6.8 | 84.1–91.9 W | 129.1–129.6 W | switching |
 | Dec 13–15 | v2.1.4 | Power cycle | 68.5+ | 88.2–90.9 W | 129.5–130.4 W | steady |
 
-![Share of time at each Super ECO efficiency after Holding, v2.1.4 beta: all steady runs (147.1 hours, Dec 8–15) against all switching runs (50.7 hours, Dec 7–13)](docs/super-eco-efficiency.svg)
+![Share of time at each Super ECO efficiency after Holding, v2.1.4 beta: steady runs measured at the wall (147.1 hours, Dec 8–15) against all switching runs (61.7 hours, Dec 7–13)](docs/super-eco-efficiency.svg)
 
-The histogram pools all v2.1.4 steady runs (147.1 hours) and all v2.1.4 switching runs (50.7 hours).
+The histogram pools the v2.1.4 steady runs measured at the wall (147.1 hours) and all v2.1.4 switching runs (61.7 hours).
 
 ## Pool failover and recovery
 
@@ -91,14 +91,16 @@ Web OS v2.1.3.
 
 - **Only the first two pools are used.**
 - **Fails over in about 1 minute** (pool down) **or 4.3 minutes** (traffic dropped).
-- **Never fails back by itself.** Blocking the backup returns it to the primary in about 4.5 minutes.
+- **Does not automatically return to the primary pool without a backup pool failure.** Blocking the backup returns it in about 4.5 minutes.
 
 ## Methodology and caveats
 
 - **One unit.**
-- **Steady state:** time-weighted means of 15-second readings, 30 minutes (v2.1.3) or 60 minutes (v2.1.4) after tuning settles.
+- **Averages:** time-weighted means of 15-second readings after tuning settles. Eco, Balanced and Turbo: one window of 60 minutes (v2.1.4) or 30 minutes (v2.1.3). Super ECO: whole steady runs.
+- **± values:** one standard deviation of 5-minute means.
+- **Run ranges:** lowest and highest 30-minute means.
 - **Tuning settled:** voltage and chip clock unchanged for 10 minutes (`Tuning state` Holding).
-- **Room:** about 4 °F warmer for the v2.1.4 runs.
+- **Room:** about 4 °F warmer for the v2.1.4 Eco, Balanced and Turbo runs.
 
 [^controller]: 8-core ARM, 8 GB, no Node SSD. Its power is included in the wall readings.
 
